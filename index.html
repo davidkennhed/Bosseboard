@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bosseboard</title>
+    <link rel="icon" href="favicon.png">
+    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button id="addSoundButton" class="topButton">+ Add sound</button>
+    <button id="addDividerButton" class="topButton">— Add divider</button>
+    <button id="importButton" class="topButton">Import soundboard</button>
+    <button id="exportButton" class="topButton">Export soundboard</button>
+
+
+    <input
+        type="file"
+        id="soundFileInput"
+        accept="audio/*"
+        multiple
+        hidden
+    >
+
+    <input type="file" id="importInput" accept=".sbk" hidden>
+
+    <div id="soundboard"></div>
+    <div id="settingsPanel" hidden>
+        <div class="settings-header">
+            <p id="settingsTitle" class="header-item"></p>
+            <div id="settingsControls" class="header-item">
+            
+                <div id="swatches">
+                    <div class="swatch" id="swatch1" data-color="#fbe65e" data-textcolor="#000000"></div>
+                    <div class="swatch" id="swatch2" data-color="#9de451" data-textcolor="#000000"></div>
+                    <div class="swatch" id="swatch3" data-color="#5addc3" data-textcolor="#000000"></div>
+                    <div class="swatch" id="swatch4" data-color="#5f75da" data-textcolor="#FFFFFF"></div>
+                    <div class="swatch" id="swatch5" data-color="#f45fc8" data-textcolor="#FFFFFF"></div>
+                    <div class="swatch" id="swatch6" data-color="#34343a" data-textcolor="#FFFFFF"></div>
+                </div>
+                <p id="startTimeLabel">Start: 0.00 s</p>
+                <p id="endTimeLabel" >End: 0.00 s</p>  
+                <button class="controlButton" id="playButton">↺</button>
+                <button class="controlButton" id="playPauseButton">▶</button>
+                <button class="controlButton" id="stopButton">■</button>
+                <button class="controlButton" id="trashButton">🗑</button>
+                <button class="controlButton" id="closeSettings" >×</button>
+            </div>
+        </div>
+
+        <div id="waveformRow">
+            <div id="waveformWrapper">
+                <canvas id="waveform"></canvas>
+                <div id="trimRegion"></div>
+                <div id="playhead"></div>
+                <div class="trim-handle" id="startHandle"></div>
+                <div class="trim-handle" id="endHandle"></div>
+            </div>
+            <input type="range" id="volumeSlider" min="0" max="2" step="0.01">
+        </div>
+    </div>
+    <div id="bottom"></div>
+</body>
+</html>

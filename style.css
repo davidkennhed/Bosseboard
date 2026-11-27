@@ -1,0 +1,336 @@
+:root {
+    --bg: #212124;
+    --panel: #2b2b2f;
+    --card: #34343a;
+    --card-hover: #3e3e45;
+    --text: #f2f2f4;
+    --text-muted: #a4a4ad;
+    --accent: #f7add8;
+    --accent-strong: #ec6fb4;
+    --accent-ink: #2a1420;
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    padding: 20px;
+    margin: 0;
+}
+
+h1, h2, h3, h4, h5, h6, p {
+    color: var(--text);
+    font-family: var(--font);
+    margin: 0;
+    padding: 0;
+}
+
+/* ---- Add sound button ---- */
+
+button {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    padding: 12px 20px;
+    margin: 0;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+.topButton{
+    margin-bottom: 20px;
+    margin-right: 10px;
+}
+
+.controlButton{
+    height: 40px;
+    width: 40px;
+    padding: 0;
+}
+
+#addSoundButton:hover {
+    background-color: var(--accent-strong);
+}
+
+
+.sound-button.playing {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 2px var(--accent-strong);
+}
+
+/* ---- Soundboard grid ---- */
+
+#soundboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 14px;
+}
+
+/* ---- Sound card ---- */
+
+.sound-button {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    background-color: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius);
+    padding: 12px;
+    cursor: pointer;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    place-items: center;
+    gap: 8px;
+    font-family: var(--font);
+    transition: background-color 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+}
+
+.sound-button:hover {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.sound-button.dragging { opacity: 0.4; }
+
+/* ---- Divider (full-width row break) ---- */
+.divider {
+    grid-column: 1 / -1;   /* span every column → the next sound wraps to a new row */
+    height: 8px;          /* slim, but tall enough to grab for dragging */
+    cursor: grab;
+    /* a 2px line centred in the grabbable strip */
+    background: linear-gradient(to bottom,
+        transparent 5px, var(--text-muted) 5px, var(--text-muted) 7px, transparent 7px);
+}
+
+.divider.dragging { opacity: 0.4; }
+
+#color-panel {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    border-radius: 16px;
+    width: 20px;
+    height: 20px;
+    background-color: #34343a; /* default color, will be overridden by JS */
+    pointer-events: none; /* so clicks pass through to the button */
+}
+
+/* Sound title — clamped to two lines, never overflows */
+.sound-name {
+    grid-row: 2;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
+}
+
+/* Settings gear — corner button with a real tap target */
+.settings-icon {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 16px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.settings-icon:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+}
+
+/* ---- Settings panel ---- */
+
+#settingsPanel {
+    bottom: 0;
+    left: 0;
+    position: fixed;
+    width: 100%;
+    height: 240px;
+    background: var(--panel);
+    color: var(--text);
+    padding: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.settings-header {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+#settingsTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: text;              /* hint that it's editable */
+}
+
+#settingsTitle[contenteditable="true"] {
+    overflow: visible;         /* show the caret even for long names */
+    text-overflow: clip;
+    background: rgba(255, 255, 255, 0.08);
+    outline: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 2px 6px;
+}
+
+.header-item {
+    color: var(--text-muted);
+    width: 50%;
+}
+
+#settingsControls {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    justify-content: flex-end;
+}
+
+#startTimeLabel,
+#endTimeLabel {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#closeSettings {
+    background-color: transparent;
+    color: var(--text-muted);
+    border: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#closeSettings:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+}
+
+#waveformRow {
+    display: flex;
+    gap: 16px;
+    height: 140px;
+}
+
+/* min-width: 0 is essential: without it the flex item refuses to shrink below
+   the canvas's intrinsic (backing-store) width, and because drawWaveform sizes
+   the canvas from its own rendered width, the two feed each other and the canvas
+   grows without bound every frame. */
+#waveformWrapper { flex: 1; min-width: 0; position: relative; }
+
+#waveform {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 10px;
+}
+
+#volumeSlider {
+    writing-mode: vertical-lr;  /* makes the range vertical (modern browsers) */
+    direction: rtl;             /* so loud is at the top, quiet at the bottom */
+    width: 8px;
+    accent-color: var(--accent); /* easy theming of a native slider */
+    cursor: pointer;
+}
+
+.trim-handle {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: #ffffff;
+    border-radius: 2px;
+    cursor: ew-resize;          /* the ↔ cursor */
+    transform: translateX(-50%); /* so `left` is the handle's centre */
+    touch-action: none;          /* stops the browser scrolling on drag */
+    left: -6px;               /* extend a grab zone symmetrically around the line */
+    width: 14px;              /* 6px pad + 2px line + 6px pad */
+    height: 100%;
+    /* draw the 2px teal line at the centre; the padding stays transparent */
+    background: linear-gradient(to right,
+        transparent 6px, #ffffff 6px, #ffffff 8px, transparent 8px);
+}
+
+#playhead {
+    position: absolute;
+    top: 0;
+    left: -6px;               /* extend a grab zone symmetrically around the line */
+    width: 14px;              /* 6px pad + 2px line + 6px pad */
+    height: 100%;
+    /* draw the 2px teal line at the centre; the padding stays transparent */
+    background: linear-gradient(to right,
+        transparent 6px, #4eddca 6px, #4eddca 8px, transparent 8px);
+    pointer-events: auto;     /* grabbable */
+    cursor: ew-resize;
+    transform: translateX(0);
+    will-change: transform;   /* keep it on its own compositor layer */
+}
+
+#trimRegion {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: rgba(247, 173, 216, 0.2); /* your accent, translucent */
+    pointer-events: none;                  /* clicks pass through to handles */
+}
+
+#swatches {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.swatch {
+    height: 32px;
+    width: 32px;
+    border-radius: 4px;
+}
+
+#swatch1 { background-color: #fbe65e; }
+#swatch2 { background-color: #9de451; }
+#swatch3 { background-color: #5addc3; }
+#swatch4 { background-color: #5f75da; }
+#swatch5 { background-color: #f45fc8; }
+#swatch6 { background-color: #34343a; }
+
+#bottom {
+    height: 240px;
+    width: 100%;
+}
