@@ -1,4 +1,4 @@
-window.Bosseboard.createSoundboard = function createSoundboard({ playback, storage, showError, originalColors, getSettings }) {
+window.Bosseboard.createSoundboard = function createSoundboard({ playback, storage, showError, originalColors, getSettings, getHiddenCategories }) {
     const { prepareAudioFile, getWaveformData: extractWaveformData } = window.Bosseboard;
     const { audioContext, masterGain, playingSounds, playSound, stopSound } = playback;
     const { saveSound } = storage;
@@ -58,7 +58,11 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
     function updateSoundVisibility(element) {
         const query = soundSearch.value.trim().toLocaleLowerCase();
         const record = element.record;
-        element.hidden = !!query && (record.type === "divider" || !record.name.toLocaleLowerCase().includes(query));
+        const hiddenCategories = getHiddenCategories();
+        const filteredOut = hiddenCategories.size > 0 &&
+            (record.type === "divider" || hiddenCategories.has(record.color));
+        element.hidden = filteredOut ||
+            (!!query && (record.type === "divider" || !record.name.toLocaleLowerCase().includes(query)));
     };
 
     soundSearch.addEventListener("input", () => {
@@ -451,5 +455,18 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
         updateTextColor(button);
     }
 
-    return { loadSounds, updateSoundVisibility, updateTextColor };
+    function refreshVisibility() {
+        for (const element of soundboard.children) updateSoundVisibility(element);
+    }
+
+    function getCategoryCounts() {
+        const counts = new Map();
+        for (const element of soundboard.children) {
+            const record = element.record;
+            if (record && record.type !== "divider") counts.set(record.color, (counts.get(record.color) || 0) + 1);
+        }
+        return counts;
+    }
+
+    return { loadSounds, getCategoryCounts, refreshVisibility, updateSoundVisibility, updateTextColor };
 }

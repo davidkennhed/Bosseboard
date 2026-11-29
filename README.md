@@ -33,7 +33,7 @@ Klicka på kugghjulet (⚙) högst upp till höger:
 - "Pad stop fade" styr uttoningen (0–3 sekunder) när du klickar på en spelande ruta för att stoppa ljudet. Vid 0 stoppas det direkt.
 - "Mono / Poly" väljer om ett eller flera ljud kan spelas samtidigt. Poly är standard; när du byter till Mono fortsätter det senast startade ljudet som fortfarande spelas.
 - "Normal / Compact" väljer mellan vanliga rutor och rutor utan mellanrum eller rundade hörn.
-- "Colour palette" byter färgerna på alla rutor som använder färgrutorna. Under menyn visas färgernas hexkoder och du kan skriva en kategorietikett för varje färg. Etiketterna sparas separat för varje palett. Palett, etiketter och uttoning sparas lokalt i webbläsaren och ingår inte i soundboardexporten.
+- "Colour palette" byter färgerna på alla rutor som använder färgrutorna. Under menyn visas färgernas hexkoder och du kan skriva en kategorietikett för varje färg. Klicka på en färgruta och välj en färg eller skriv en hexkod i rutan som öppnas; bekräfta för att spara färgerna som paletten "Custom" utan att ändra originalpaletten. Klick utanför rutan avbryter ändringen. När du redigerar en annan palett ersätts den tidigare Custom-paletten med en kopia av den valda paletten. Etiketterna sparas separat för varje palett och kopieras till Custom när den skapas från en annan palett. Palett, etiketter och uttoning sparas lokalt i webbläsaren och ingår inte i soundboardexporten.
 - Paletten "Original" använder färgerna `--swatch0`–`--swatch6` i `style.css`.
 
 ### Inställningar

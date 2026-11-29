@@ -9,8 +9,8 @@
     --accent-strong: rgb(167, 134, 0);
     --accent-ink: #2a1420;
     --swatch0: #2e2e2e;
-    --swatch1: #F0C900;
-    --swatch2: #ea3d4b;
+    --swatch1: hsl(50, 100%, 47%);
+    --swatch2: hsl(355, 80%, 58%);
     --swatch3: #de8032;
     --swatch4: #738af2;
     --swatch5: #219ebc;
@@ -30,6 +30,17 @@ body {
     min-height: 100vh;
     padding: 20px;
     margin: 0;
+}
+
+/* Fixed to the viewport, so it stays put while the page scrolls. */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url("img/FestM_logo.png") center / contain no-repeat;
+    opacity: 0.12;
+    pointer-events: none;
 }
 
 #dragOverlay:not([hidden]) {
@@ -248,11 +259,13 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
     }
 }
 
+#filterContainer,
 #globalSettingsContainer {
     position: relative;
     flex: none;
 }
 
+#filterButton,
 #globalSettingsButton {
     display: grid;
     place-items: center;
@@ -262,17 +275,21 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
     background: transparent;
 }
 
+#filterButton .accent-icon,
 #globalSettingsButton .accent-icon {
     width: 40px;
     height: 40px;
     color: var(--accent);
 }
 
+#filterButton:hover,
+#filterButton:focus-visible,
 #globalSettingsButton:hover,
 #globalSettingsButton:focus-visible {
     background: transparent;
 }
 
+#filterPanel,
 #globalSettings {
     position: absolute;
     z-index: 20;
@@ -288,7 +305,9 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
-#globalSettings h2 {
+#filterPanel h2,
+#globalSettings h2,
+#colourDialog h2 {
     margin-bottom: 16px;
     font-size: 18px;
 }
@@ -325,7 +344,8 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 
 .settings-option {
     display: flex;
-    gap: 10px;
+    gap: 0;
+    width: calc(100% - 4px);
     min-width: 0;
     margin: 12px 0 0;
     padding: 0;
@@ -340,7 +360,17 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 .settings-option label {
     position: relative;
     display: inline-flex;
+    flex: 1;
     align-items: center;
+    justify-content: center;
+}
+
+.settings-option label:first-of-type {
+    border-radius: 10px 0 0 10px;
+}
+
+.settings-option label:last-of-type {
+    border-radius: 0 10px 10px 0;
 }
 
 .settings-option input {
@@ -389,6 +419,83 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 .palette-hex {
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
+}
+
+#paletteSwatches .palette-swatch {
+    padding: 0;
+}
+
+#paletteSwatches .palette-swatch:hover,
+#paletteSwatches .palette-swatch:focus-visible {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3));
+}
+
+#paletteSwatches .palette-swatch:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+#colourDialog {
+    position: fixed;
+    z-index: 30;
+    width: min(320px, calc(100vw - 40px));
+    max-height: calc(100vh - 16px);
+    margin: 0;
+    overflow-y: auto;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+#colourDialog label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+#colourPicker {
+    width: 100%;
+    height: 80px;
+    margin-bottom: 16px;
+    cursor: pointer;
+}
+
+.colour-dialog-controls {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+}
+
+.colour-dialog-controls > div {
+    flex: 1;
+    min-width: 0;
+}
+
+#colourHex {
+    width: 100%;
+    padding: 9px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+}
+
+#colourConfirm:disabled {
+    background: var(--card);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+#colourHexError {
+    margin-top: 8px;
+    color: #ff9999;
+}
+
+#colourCancel {
+    margin-top: 16px;
 }
 
 .controlButton{
@@ -550,7 +657,7 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 }
 
 .sound-editor:hover {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3));
+    background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6));
 }
 
 .sound-editor img {
@@ -689,16 +796,22 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
     height: 100%;
 }
 
+/* Keep the pad's hue but force lightness into a band that reads on the dark panel,
+   so a black or very dark pad colour still gives a visible waveform. */
+#settingsPanel {
+    --wave-color: hsl(from var(--pad-color, var(--accent)) h s max(clamp(55, l, 78), calc(78 - 0.575 * l)));
+}
+
 #waveform,
 #overviewCanvas {
-    color: var(--accent);
+    color: var(--wave-color);
 }
 
 #overviewSelection {
     position: absolute;
     top: 0;
     height: 100%;
-    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    background: color-mix(in srgb, var(--wave-color) 25%, transparent);
     border-top: 2px solid var(--text);
     border-bottom: 2px solid var(--text);
     cursor: grab;
@@ -773,7 +886,7 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
     position: absolute;
     top: 0;
     height: 100%;
-    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    background: color-mix(in srgb, var(--wave-color) 25%, transparent);
     pointer-events: none;                  /* clicks pass through to handles */
 }
 
@@ -805,4 +918,100 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 #bottom {
     height: 300px;
     width: 100%;
+}
+#showAllButton {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+#categoryList {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#categoryList label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+#categoryList input {
+    accent-color: var(--accent);
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.category-swatch {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border-radius: 4px;
+}
+
+#showAllButton:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+#categoryList label.empty {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.category-placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.category-placeholder {
+    cursor: text;
+}
+
+.category-name-input {
+    min-width: 0;
+    flex: 1;
+    padding: 4px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+}
+
+.edit-name-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: transparent;
+}
+
+.edit-name-button:hover,
+.edit-name-button:focus-visible {
+    background: transparent;
+}
+
+.edit-name-button .accent-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+}
+
+#categoryList label {
+    min-width: 0;
+}
+
+.edit-name-button[hidden] {
+    display: none;
+}
+
+#categoryList .edit-name-button {
+    margin-left: auto;
 }

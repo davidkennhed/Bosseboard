@@ -32,6 +32,7 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
         for (const swatch of swatches.querySelectorAll(".swatch")) {
             swatch.classList.toggle("selected", swatch.id === settingsSound.color);
         }
+        settingsPanel.style.setProperty("--pad-color", `var(--${settingsSound.color})`);
     }
 
     swatches.addEventListener("click", (event) => {
@@ -43,6 +44,8 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
         settingsSound.button.style.setProperty("--marker-color", `var(--${color})`);
         updateSelectedSwatch();
         getSoundboard().updateTextColor(settingsSound.button);
+        drawWaveform(settingsSound);
+        drawOverview(settingsSound);
 
         saveSound(settingsSound);
     });
@@ -108,6 +111,12 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
 
     function drawOverview(sound) {
         drawWaveformCanvas(overviewCanvas, sound.waveform, sound.volume ?? 1, 0, 1);
+    }
+
+    function refreshPalette() {
+        if (!settingsSound) return;
+        drawWaveform(settingsSound);
+        drawOverview(settingsSound);
     }
 
     // Move the playhead element via a CSS transform — compositor-only, so it costs
@@ -641,7 +650,7 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
     return {
         get sound() { return settingsSound; },
         get hidden() { return settingsPanel.hidden; },
-        openSettings, close, updateZoomControls, layoutHandles, updateLabels,
+        openSettings, close, updateZoomControls, layoutHandles, updateLabels, refreshPalette,
         refreshPlayhead, updatePlayPauseIcon, updatePlayheadPosition
     };
 }

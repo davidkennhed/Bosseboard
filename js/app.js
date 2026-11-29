@@ -7,6 +7,7 @@
     const compactMode = document.getElementById("compactMode");
 
     function setGlobalSettingsOpen(open) {
+        if (!open) closeColourDialog();
         globalSettings.hidden = !open;
         globalSettingsButton.setAttribute("aria-expanded", String(open));
     }
@@ -15,12 +16,16 @@
         setGlobalSettingsOpen(globalSettings.hidden);
     });
     document.addEventListener("click", (event) => {
-        if (!document.getElementById("globalSettingsContainer").contains(event.target)) {
+        if (colourDialog.open && !colourDialog.contains(event.target) && event.target !== editingSwatch) {
+            closeColourDialog();
+        }
+        if (!document.getElementById("globalSettingsContainer").contains(event.target) &&
+            !colourDialog.contains(event.target)) {
             setGlobalSettingsOpen(false);
         }
     });
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !globalSettings.hidden) {
+        if (event.key === "Escape" && !globalSettings.hidden && !colourDialog.open) {
             setGlobalSettingsOpen(false);
             globalSettingsButton.focus();
         }
@@ -112,28 +117,299 @@
 
     const paletteSelect = document.getElementById("paletteSelect");
     const paletteSwatches = document.getElementById("paletteSwatches");
-    for (const name of Object.keys(palettes)) {
+    const colourDialog = document.getElementById("colourDialog");
+    const colourPicker = document.getElementById("colourPicker");
+    const colourHex = document.getElementById("colourHex");
+    const colourHexError = document.getElementById("colourHexError");
+    const colourConfirm = document.getElementById("colourConfirm");
+    let editingIndex = null;
+    let editingOriginal = "";
+    let editingSwatch = null;
+
+    if (savedSettings.customPalette !== undefined) {
+        if (Array.isArray(savedSettings.customPalette) &&
+            savedSettings.customPalette.length === originalColors.length &&
+            savedSettings.customPalette.every(color => typeof color === "string" && /^#[\da-f]{6}$/i.test(color))) {
+            palettes.Custom = savedSettings.customPalette.slice();
+        } else {
+            console.error("Could not load custom palette: invalid colours.");
+            showError("Could not load custom palette.");
+        }
+    }
+
+    function addPaletteOption(name) {
         const option = document.createElement("option");
         option.value = name;
         option.textContent = name;
         paletteSelect.appendChild(option);
+    }
+    for (const name of Object.keys(palettes)) {
+        addPaletteOption(name);
     }
     if (Object.hasOwn(palettes, savedSettings.palette)) paletteSelect.value = savedSettings.palette;
     if (!savedSettings.labels || typeof savedSettings.labels !== "object" || Array.isArray(savedSettings.labels)) {
         savedSettings.labels = {};
     }
 
+    function normalizeHex(value) {
+        const hex = value.trim().replace(/^#/, "");
+        if (/^[\da-f]{3}$/i.test(hex)) return "#" + [...hex].map(char => char + char).join("").toLowerCase();
+        if (/^[\da-f]{6}$/i.test(hex)) return "#" + hex.toLowerCase();
+        return null;
+    }
+
+    function updateColourInput() {
+        const color = normalizeHex(colourHex.value);
+        colourHexError.hidden = color !== null;
+        colourHex.setAttribute("aria-invalid", String(color === null));
+        if (color) colourPicker.value = color;
+        colourConfirm.disabled = !color || color === editingOriginal;
+        if (colourDialog.open) positionColourDialog();
+    }
+
+    function closeColourDialog() {
+        if (!colourDialog.open) return;
+        colourDialog.close();
+        paletteSwatches.style.paddingBottom = "";
+        colourDialog.style.maxHeight = "";
+        editingSwatch?.setAttribute("aria-expanded", "false");
+        editingSwatch = null;
+    }
+
+    function positionColourDialog() {
+        if (!colourDialog.open || !editingSwatch) return;
+        const anchor = editingSwatch.getBoundingClientRect();
+        const settingsBounds = globalSettings.getBoundingClientRect();
+        if (anchor.bottom <= settingsBounds.top || anchor.top >= settingsBounds.bottom) {
+            closeColourDialog();
+            return;
+        }
+        const gap = 6;
+        const width = colourDialog.offsetWidth;
+        const below = anchor.bottom + gap;
+        colourDialog.style.maxHeight = `${Math.max(0, window.innerHeight - below - 8)}px`;
+        colourDialog.style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8))}px`;
+        colourDialog.style.top = `${below}px`;
+    }
+
+    function editPaletteColour(index, swatch) {
+        if (colourDialog.open && editingSwatch === swatch) {
+            closeColourDialog();
+            return;
+        }
+        closeColourDialog();
+        editingIndex = index;
+        editingSwatch = swatch;
+        editingOriginal = palettes[paletteSelect.value][index].toLowerCase();
+        colourPicker.value = editingOriginal;
+        colourHex.value = editingOriginal.toUpperCase();
+        updateColourInput();
+        colourDialog.show();
+        swatch.setAttribute("aria-expanded", "true");
+        const settingsTop = globalSettings.getBoundingClientRect().top;
+        colourDialog.style.maxHeight = `${Math.max(80, window.innerHeight - settingsTop - swatch.offsetHeight - 22)}px`;
+        paletteSwatches.style.paddingBottom = `${colourDialog.offsetHeight + 8}px`;
+        const overflow = swatch.getBoundingClientRect().bottom + 6 + colourDialog.offsetHeight + 8 - window.innerHeight;
+        if (overflow > 0) globalSettings.scrollTop += overflow;
+        positionColourDialog();
+    }
+
+    globalSettings.addEventListener("scroll", positionColourDialog);
+    window.addEventListener("resize", positionColourDialog);
+    window.addEventListener("scroll", positionColourDialog);
+    colourPicker.addEventListener("input", () => {
+        colourHex.value = colourPicker.value.toUpperCase();
+        updateColourInput();
+    });
+    colourHex.addEventListener("input", updateColourInput);
+    colourDialog.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            closeColourDialog();
+        }
+    });
+    document.getElementById("colourCancel").addEventListener("click", closeColourDialog);
+    colourConfirm.addEventListener("click", () => {
+        const color = normalizeHex(colourHex.value);
+        if (!color || color === editingOriginal) return;
+        const name = paletteSelect.value;
+        const colors = palettes[name].slice();
+        colors[editingIndex] = color;
+        if (name !== "Custom") {
+            const labels = savedSettings.labels[name];
+            savedSettings.labels.Custom = Array.isArray(labels) ? labels.slice() : [];
+        }
+        if (!Object.hasOwn(palettes, "Custom")) addPaletteOption("Custom");
+        palettes.Custom = colors;
+        savedSettings.customPalette = colors.slice();
+        savedSettings.palette = "Custom";
+        paletteSelect.value = "Custom";
+        closeColourDialog();
+        updatePalette();
+        saveGlobalSettings();
+        paletteSwatches.querySelectorAll(".palette-swatch")[editingIndex].focus();
+    });
+
+    const filterButton = document.getElementById("filterButton");
+    const filterPanel = document.getElementById("filterPanel");
+    const categoryList = document.getElementById("categoryList");
+    const hiddenCategories = new Set();
+
+    function setFilterOpen(open) {
+        filterPanel.hidden = !open;
+        filterButton.setAttribute("aria-expanded", String(open));
+    }
+    let currentCategories = null;
+    filterButton.addEventListener("click", () => {
+        if (filterPanel.hidden && currentCategories) updateCategoryList(...currentCategories);
+        setFilterOpen(filterPanel.hidden);
+    });
+    document.addEventListener("click", (event) => {
+        if (!document.getElementById("filterContainer").contains(event.target)) setFilterOpen(false);
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !filterPanel.hidden) {
+            setFilterOpen(false);
+            filterButton.focus();
+        }
+    });
+
+    const showAllButton = document.getElementById("showAllButton");
+    function updateShowAll() {
+        showAllButton.disabled = hiddenCategories.size === 0;
+    }
+
+    function applyFilter() {
+        updateShowAll();
+        soundboard?.refreshVisibility();
+    }
+
+    showAllButton.addEventListener("click", () => {
+        hiddenCategories.clear();
+        for (const box of categoryList.querySelectorAll("input")) box.checked = true;
+        applyFilter();
+    });
+
+    function createPencilButton(label) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "edit-name-button";
+        button.setAttribute("aria-label", label);
+        button.innerHTML = '<svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8.00012L4 16.0001V20.0001H20M4 20.0001L8 20.0001L16 12.0001M12 8.00012L14.8686 5.13146L14.8704 5.12976C15.2652 4.73488 15.463 4.53709 15.691 4.46301C15.8919 4.39775 16.1082 4.39775 16.3091 4.46301C16.5369 4.53704 16.7345 4.7346 17.1288 5.12892L18.8686 6.86872C19.2646 7.26474 19.4627 7.46284 19.5369 7.69117C19.6022 7.89201 19.6021 8.10835 19.5369 8.3092C19.4628 8.53736 19.265 8.73516 18.8695 9.13061L18.8686 9.13146L16 12.0001M12 8.00012L16 12.0001" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        return button;
+    }
+
+    function editCategoryName(text, index, initial = "") {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "category-name-input";
+        input.placeholder = "Category name";
+        input.value = initial;
+        input.setAttribute("aria-label", "Category name");
+        text.replaceWith(input);
+        input.nextElementSibling?.remove();
+        input.focus();
+        input.select();
+        let done = false;
+        const finish = (save) => {
+            if (done) return;
+            done = true;
+            const value = input.value.trim();
+            if (save && (value || initial)) {
+                const name = paletteSelect.value;
+                const labels = Array.isArray(savedSettings.labels[name]) ? savedSettings.labels[name] : [];
+                labels[index] = value;
+                savedSettings.labels[name] = labels;
+                saveGlobalSettings();
+                updatePalette();
+            } else {
+                updateCategoryList(...currentCategories);
+            }
+        };
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") finish(true);
+            else if (event.key === "Escape") {
+                event.stopPropagation();
+                finish(false);
+            }
+        });
+        input.addEventListener("blur", () => finish(true));
+    }
+
+    function updateCategoryList(name, labels) {
+        currentCategories = [name, labels];
+        const counts = soundboard ? soundboard.getCategoryCounts() : new Map();
+        categoryList.replaceChildren();
+        updateShowAll();
+        palettes[name].forEach((color, index) => {
+            const id = `swatch${index}`;
+            const item = document.createElement("li");
+            const label = document.createElement("label");
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = !hiddenCategories.has(id);
+            const empty = !counts.get(id);
+            box.disabled = empty;
+            label.classList.toggle("empty", empty);
+            box.addEventListener("change", () => {
+                if (box.checked) hiddenCategories.delete(id);
+                else hiddenCategories.add(id);
+                applyFilter();
+            });
+            const swatch = document.createElement("span");
+            swatch.className = "category-swatch";
+            swatch.style.backgroundColor = `var(--swatch${index})`;
+            const text = document.createElement("span");
+            const name = (labels[index] || "").trim();
+            text.textContent = name || "Add category name";
+            if (!name) {
+                text.className = "category-placeholder";
+                text.tabIndex = 0;
+                text.setAttribute("role", "button");
+                const edit = (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();   // the span is replaced, so the outside-click check would close the panel
+                    editCategoryName(text, index);
+                };
+                text.addEventListener("click", edit);
+                text.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter") edit(event);
+                });
+            }
+            label.append(box, swatch, text);
+            if (name) {
+                const pencil = createPencilButton(`Rename category ${name}`);
+                pencil.addEventListener("click", (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    editCategoryName(text, index, name);
+                });
+                label.appendChild(pencil);
+            }
+            item.appendChild(label);
+            categoryList.appendChild(item);
+        });
+    }
+
     function updatePalette() {
+        closeColourDialog();
         const name = paletteSelect.value;
         const labels = Array.isArray(savedSettings.labels[name]) ? savedSettings.labels[name] : [];
         paletteSwatches.replaceChildren();
+        updateCategoryList(name, labels);
         palettes[name].forEach((color, index) => {
             document.documentElement.style.setProperty(`--swatch${index}`, color);
             const row = document.createElement("div");
             row.className = "palette-row";
-            const swatch = document.createElement("div");
-            swatch.className = "swatch";
+            const swatch = document.createElement("button");
+            swatch.type = "button";
+            swatch.className = "swatch palette-swatch";
+            swatch.setAttribute("aria-label", `Edit colour ${index + 1}, ${color}`);
+            swatch.setAttribute("aria-haspopup", "dialog");
+            swatch.setAttribute("aria-expanded", "false");
             swatch.style.backgroundColor = `var(--swatch${index})`;
+            swatch.addEventListener("click", () => editPaletteColour(index, swatch));
             const hex = document.createElement("span");
             hex.className = "palette-hex";
             hex.textContent = color.toUpperCase();
@@ -148,6 +424,7 @@
                 labels[index] = input.value;
                 savedSettings.labels[name] = labels;
                 editorSwatches[index].title = input.value || color.toUpperCase();
+                updateCategoryList(name, labels);
                 saveGlobalSettings();
             });
             row.append(swatch, hex, input);
@@ -158,6 +435,7 @@
                 soundboard.updateTextColor(button);
             }
         }
+        settings?.refreshPalette();
     }
 
     paletteSelect.addEventListener("change", () => {
@@ -172,7 +450,7 @@
 
         // Don't hijack space while typing a name or in a text field
         const t = event.target;
-        if (globalSettings.contains(t) || t === globalSettingsButton || t.id === "searchButton" || t.classList.contains("sound-editor")) return;
+        if (globalSettings.contains(t) || colourDialog.contains(t) || t === globalSettingsButton || t.id === "searchButton" || t.classList.contains("sound-editor")) return;
         if (t.isContentEditable || t.tagName === "TEXTAREA" ||
             (t.tagName === "INPUT" && t.type !== "range")) return;
 
@@ -186,7 +464,7 @@
     updatePalette();
     const playback = createPlayback({ showError, getSettings: () => settings });
     settings = createSettingsPanel({ playback, storage, showError, getSoundboard: () => soundboard });
-    soundboard = createSoundboard({ playback, storage, showError, originalColors, getSettings: () => settings });
+    soundboard = createSoundboard({ playback, storage, showError, originalColors, getSettings: () => settings, getHiddenCategories: () => hiddenCategories });
     setupBackup({ storage, showError });
     storage.open(soundboard.loadSounds);
 })();
