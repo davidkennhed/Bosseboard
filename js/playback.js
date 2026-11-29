@@ -49,7 +49,7 @@ window.Bosseboard.createPlayback = function createPlayback({ showError, getSetti
         g.linearRampToValueAtTime(sound.volume, now + FADE); // ramp up to the set volume
     }
 
-    function fadeOutAndStop(sound, resetTo = 0) {
+    function fadeOutAndStop(sound, resetTo = 0, duration = FADE) {
         sound.fading = true;                    // ← mark in-progress
         fadingSounds.add(sound);
 
@@ -57,7 +57,7 @@ window.Bosseboard.createPlayback = function createPlayback({ showError, getSetti
         const g = sound.gainNode.gain;
         g.cancelScheduledValues(now);
         g.setValueAtTime(g.value, now);
-        g.linearRampToValueAtTime(0, now + FADE);
+        g.linearRampToValueAtTime(0, now + duration);
 
         sound.fadeTimeout = setTimeout(() => {
             sound.audio.pause();
@@ -68,14 +68,14 @@ window.Bosseboard.createPlayback = function createPlayback({ showError, getSetti
             // The playhead loop has already stopped, so redraw the playhead here
             // to reflect the new (rewound) position — only if this sound is on screen.
             if (sound === getSettings().sound) getSettings().updatePlayheadPosition(sound);
-        }, FADE * 1000);
+        }, duration * 1000);
     }
 
-    function stopSound(sound, resetTo, immediate = false) {
+    function stopSound(sound, resetTo, immediate = false, fadeDuration = FADE) {
         playingSounds.delete(sound);
         sound.playAttempt = (sound.playAttempt ?? 0) + 1;
         sound.button.classList.remove("playing");
-        if (immediate) {
+        if (immediate || fadeDuration === 0) {
             clearTimeout(sound.fadeTimeout);
             sound.fading = false;
             fadingSounds.delete(sound);
@@ -83,7 +83,7 @@ window.Bosseboard.createPlayback = function createPlayback({ showError, getSetti
             if (resetTo != null) sound.audio.currentTime = resetTo;
             if (sound === getSettings().sound) getSettings().updatePlayheadPosition(sound);
         } else {
-            fadeOutAndStop(sound, resetTo);
+            fadeOutAndStop(sound, resetTo, fadeDuration);
         }
         getSettings().updatePlayPauseIcon();
     }

@@ -1,4 +1,4 @@
-window.Bosseboard.createSoundboard = function createSoundboard({ playback, storage, showError, getSettings }) {
+window.Bosseboard.createSoundboard = function createSoundboard({ playback, storage, showError, originalColors, getSettings }) {
     const { prepareAudioFile, getWaveformData: extractWaveformData } = window.Bosseboard;
     const { audioContext, masterGain, playingSounds, playSound, stopSound } = playback;
     const { saveSound } = storage;
@@ -20,7 +20,9 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
     const legacyColors = [
         ["#fbe65e", "swatch1"], ["#9de451", "swatch2"], ["#5addc3", "swatch3"],
         ["#5f75da", "swatch4"], ["#f45fc8", "swatch5"], ["#34343a", "swatch6"],
-        ["#2e2e2e", "swatch0"], ["#eecc44", "swatch1"], ["#a41623", "swatch2"],
+        ["#2e2e2e", "swatch0"], ["#eecc44", "swatch1"], ["#e3b600", "swatch1"],
+        ["#ea3d4b", "swatch2"], ["#de8032", "swatch3"], ["#738af2", "swatch4"],
+        ["#73bf8c", "swatch6"], ["#a41623", "swatch2"],
         ["#d87c31", "swatch3"], ["#4f66cf", "swatch4"], ["#219ebc", "swatch5"],
         ["#8ecae6", "swatch6"],
     ].map(([color, id]) => [normalizeColor(color), id]);
@@ -31,6 +33,8 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
         const normalized = normalizeColor(color);
         const legacy = legacyColors.find(([value]) => value === normalized);
         if (legacy) return legacy[1];
+        const originalIndex = originalColors.findIndex(value => normalizeColor(value) === normalized);
+        if (originalIndex !== -1) return swatches[originalIndex].id;
         const swatch = swatches.find(item => normalizeColor(getComputedStyle(item).backgroundColor) === normalized);
         return swatch ? swatch.id : color;
     }
@@ -59,6 +63,38 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
 
     soundSearch.addEventListener("input", () => {
         for (const element of soundboard.children) updateSoundVisibility(element);
+    });
+
+    const searchControl = soundSearch.closest(".search-control");
+    const searchButton = document.getElementById("searchButton");
+
+    function setSearchOpen(open) {
+        searchControl.classList.toggle("open", open);
+        searchButton.setAttribute("aria-expanded", String(open));
+        soundSearch.tabIndex = open ? 0 : -1;
+        if (open) soundSearch.focus();
+    }
+
+    // Keep focus in the box so the button press doesn't blur-and-close it first.
+    searchButton.addEventListener("mousedown", (event) => event.preventDefault());
+    searchButton.addEventListener("click", () => {
+        const open = !searchControl.classList.contains("open");
+        if (!open && soundSearch.value) {
+            soundSearch.value = "";
+            soundSearch.dispatchEvent(new Event("input"));
+        }
+        setSearchOpen(open);
+    });
+    soundSearch.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        soundSearch.value = "";
+        soundSearch.dispatchEvent(new Event("input"));
+        setSearchOpen(false);
+        searchButton.focus();
+    });
+    // Collapse when focus leaves an empty box; an active filter keeps it open.
+    soundSearch.addEventListener("blur", () => {
+        if (!soundSearch.value) setSearchOpen(false);
     });
 
     // Renumber sounds by their current on-screen position and save any that moved.
@@ -214,7 +250,11 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
         settingsButton.type = "button";
         settingsButton.className = "sound-editor";
         settingsButton.setAttribute("aria-label", "Open waveform editor");
-        settingsButton.textContent = "⬇️";
+        const editorIcon = document.createElement("img");
+        editorIcon.src = "icons/soundboard/Caret_Down_MD.svg";
+        editorIcon.alt = "";
+        editorIcon.setAttribute("aria-hidden", "true");
+        settingsButton.appendChild(editorIcon);
         button.append(playButton, settingsButton);
 
         sound.button = button;
@@ -226,14 +266,18 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
         button.addEventListener("mouseleave", () => updateTextColor(button));
 
         sound.audio.addEventListener("timeupdate", () => {
-            if (playingSounds.has(sound) && sound.endTime != null &&
-                sound.audio.currentTime >= sound.endTime && !sound.fading) {
-                stopSound(sound, sound.startTime ?? 0);
+            if ((playingSounds.has(sound) || sound.fading) && sound.endTime != null &&
+                sound.audio.currentTime >= sound.endTime) {
+                stopSound(sound, sound.startTime ?? 0, sound.fading);
             }
         });
 
         sound.audio.addEventListener("ended", () => {
             if (!sound.audio.ended) return;
+            if (sound.fading) {
+                stopSound(sound, sound.startTime ?? 0, true);
+                return;
+            }
             playingSounds.delete(sound);
             button.classList.remove("playing");
             getSettings().updatePlayPauseIcon();
@@ -264,7 +308,7 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
 
             // Clicking the sound that is currently playing
             if (playingSounds.has(sound)) {
-                stopSound(sound, sound.startTime ?? 0);
+                stopSound(sound, sound.startTime ?? 0, false, Number(document.getElementById("fadeOut").value));
                 return;
             }
 

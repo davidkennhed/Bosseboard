@@ -30,8 +30,11 @@ Klicka på "Add sound" och välj en eller flera ljudfiler i MP3-, WAV-, FLAC- el
 Klicka på kugghjulet (⚙) högst upp till höger:
 
 - "Master volume" justerar volymen för alla ljud utan att ändra ljudens individuella volymer.
+- "Pad stop fade" styr uttoningen (0–3 sekunder) när du klickar på en spelande ruta för att stoppa ljudet. Vid 0 stoppas det direkt.
 - "Mono / Poly" väljer om ett eller flera ljud kan spelas samtidigt. Poly är standard; när du byter till Mono fortsätter det senast startade ljudet som fortfarande spelas.
 - "Normal / Compact" väljer mellan vanliga rutor och rutor utan mellanrum eller rundade hörn.
+- "Colour palette" byter färgerna på alla rutor som använder färgrutorna. Under menyn visas färgernas hexkoder och du kan skriva en kategorietikett för varje färg. Etiketterna sparas separat för varje palett. Palett, etiketter och uttoning sparas lokalt i webbläsaren och ingår inte i soundboardexporten.
+- Paletten "Original" använder färgerna `--swatch0`–`--swatch6` i `style.css`.
 
 ### Inställningar
 

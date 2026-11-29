@@ -17,21 +17,39 @@
 <body>
     <header id="toolbar">
         <div class="toolbar-buttons">
-            <button id="addSoundButton" class="topButton">+ Add sound</button>
-            <button id="addDividerButton" class="topButton">— Add divider</button>
-            <button id="importButton" class="topButton">Import soundboard</button>
-            <button id="exportButton" class="topButton">Export soundboard</button>
+            <button id="addSoundButton" class="topButton"><span aria-hidden="true">+</span><span>Add sound</span></button>
+            <button id="addDividerButton" class="topButton"><img class="button-icon" src="icons/settings/Remove_Minus.svg" alt="" aria-hidden="true"><span>Add divider</span></button>
+            <button id="importButton" class="topButton"><img class="button-icon" src="icons/messages/File_Check.svg" alt="" aria-hidden="true"><span>Import soundboard</span></button>
+            <button id="exportButton" class="topButton"><img class="button-icon" src="icons/soundboard/Save.svg" alt="" aria-hidden="true"><span>Export soundboard</span></button>
         </div>
         <div class="toolbar-actions">
-            <input type="search" id="soundSearch" aria-label="Search sounds" placeholder="Search">
+            <div class="search-control">
+                <input type="search" id="soundSearch" aria-label="Search sounds" placeholder="Search" tabindex="-1">
+                <button id="searchButton" type="button" aria-label="Search sounds" aria-expanded="false" aria-controls="soundSearch">
+                    <svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M15 15L21 21M10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10C17 13.866 13.866 17 10 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
             <div id="globalSettingsContainer">
-                <button id="globalSettingsButton" type="button" aria-label="Settings" aria-expanded="false" aria-controls="globalSettings">⚙</button>
+                <button id="globalSettingsButton" type="button" aria-label="Settings" aria-expanded="false" aria-controls="globalSettings">
+                    <svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M19.9837 8.7192L20.3499 8.92293L20.3517 8.92378C20.9475 9.25526 21.2457 9.42111 21.463 9.65685C21.6555 9.86561 21.8015 10.1133 21.891 10.3828C21.9921 10.6874 21.9929 11.0287 21.9945 11.7119L21.9958 12.2861C21.9973 12.9658 21.9981 13.3077 21.8978 13.6126C21.8085 13.8839 21.6625 14.1327 21.4689 14.3427C21.2501 14.5801 20.9488 14.7472 20.3472 15.0805L19.9857 15.2809L19.9838 15.2818C19.9289 15.3122 19.9012 15.3275 19.8744 15.3435C19.5995 15.5074 19.3681 15.7349 19.1994 16.0068C19.1827 16.0337 19.166 16.0615 19.1338 16.1171C19.1018 16.1726 19.0856 16.2007 19.0706 16.2286C18.9195 16.5104 18.8383 16.8247 18.8336 17.1445C18.8331 17.1761 18.8332 17.2081 18.8343 17.2724L18.8417 17.7119C18.8531 18.3858 18.8588 18.7252 18.764 19.0297C18.6796 19.3011 18.5383 19.5512 18.3495 19.7636C18.1367 20.0031 17.8418 20.1743 17.2536 20.5157L16.7586 20.803C16.1657 21.1471 15.8685 21.3196 15.5531 21.3855C15.2736 21.4438 14.985 21.4413 14.7065 21.3788C14.3916 21.3081 14.0971 21.1315 13.5078 20.7777L13.1316 20.5519C13.0885 20.526 13.0639 20.5112 13.0394 20.4975C12.7607 20.3422 12.4484 20.2559 12.1295 20.2456C12.0974 20.2446 12.0648 20.2446 11.9994 20.2446C11.9342 20.2446 11.9015 20.2446 11.8695 20.2456C11.5512 20.2558 11.2409 20.3418 10.9626 20.4965C10.9346 20.5121 10.9062 20.5289 10.8502 20.5625L10.4964 20.7743C9.90948 21.1258 9.61567 21.3017 9.30209 21.3721C9.02464 21.4344 8.73714 21.4366 8.45869 21.379C8.14395 21.3138 7.84763 21.1432 7.25478 20.8015L6.76107 20.5171C6.16655 20.1745 5.86915 20.0031 5.65463 19.7627C5.46484 19.55 5.32287 19.2994 5.23792 19.0273C5.1419 18.7197 5.14695 18.3763 5.15853 17.6902L5.16541 17.2827C5.16658 17.2137 5.16707 17.1794 5.16649 17.1455C5.16114 16.8315 5.08261 16.5229 4.93594 16.2452C4.92009 16.2152 4.90256 16.1853 4.8683 16.1255C4.8336 16.0648 4.81625 16.0345 4.79818 16.0053C4.63089 15.735 4.40148 15.5083 4.12917 15.3444C4.09976 15.3266 4.06907 15.3099 4.00808 15.276L3.64974 15.0766C3.05274 14.7445 2.75502 14.5787 2.53744 14.3427C2.34495 14.134 2.19979 13.8863 2.11032 13.6168C2.00919 13.3122 2.00706 12.9708 2.00551 12.2877L2.00424 11.7255C2.00267 11.0378 2.00259 10.6939 2.10349 10.3872C2.19275 10.1158 2.33898 9.86672 2.53256 9.65669C2.75137 9.41928 3.05208 9.25245 3.65365 8.91908L4.01521 8.71871C4.0715 8.68752 4.10015 8.67193 4.12733 8.65572C4.40214 8.49186 4.63336 8.26452 4.80209 7.99268C4.81877 7.96579 4.83436 7.93809 4.86654 7.88237C4.8987 7.8267 4.9148 7.79883 4.92974 7.77096C5.08086 7.48914 5.16343 7.17499 5.16817 6.85525C5.16864 6.82362 5.16676 6.79166 5.16568 6.72736L5.15853 6.3027C5.14703 5.61896 5.14194 5.27691 5.2374 4.97018C5.32185 4.69881 5.46294 4.4486 5.6517 4.23614C5.86441 3.99672 6.15904 3.82572 6.74688 3.48454L6.75228 3.48124L7.23994 3.1982L7.24258 3.19703C7.83577 2.85276 8.13236 2.68062 8.44791 2.61471C8.72737 2.55634 9.0157 2.55807 9.29427 2.62057C9.60915 2.69121 9.90422 2.86836 10.4935 3.22213L10.8496 3.4359C10.9056 3.46956 10.9334 3.48658 10.9615 3.50224C11.2402 3.65759 11.5515 3.74361 11.8704 3.75387C11.9024 3.7549 11.9365 3.7549 12.0013 3.7549C12.0665 3.7549 12.0992 3.7549 12.1312 3.75387C12.4495 3.74365 12.7601 3.6581 13.0384 3.50338C13.0665 3.48779 13.0948 3.47091 13.1507 3.43741L13.5045 3.22555L13.5079 3.22396C14.0931 2.87351 14.3859 2.69819 14.6991 2.62789C14.9765 2.56561 15.2639 2.56294 15.5423 2.62057C15.8571 2.68571 16.1536 2.85658 16.7464 3.1982L17.2402 3.48276C17.8347 3.82534 18.1317 3.99685 18.3462 4.23725C18.536 4.44993 18.6781 4.70053 18.763 4.97262C18.8587 5.27894 18.8529 5.62025 18.8415 6.30078L18.8343 6.72604C18.8332 6.79121 18.8331 6.82398 18.8336 6.85606C18.8385 7.17515 18.92 7.48866 19.0706 7.76998C19.0858 7.79823 19.1023 7.82677 19.1348 7.8831C19.1674 7.93949 19.1833 7.96802 19.2002 7.99523C19.3682 8.26564 19.5983 8.49165 19.8714 8.65524C19.8989 8.67169 19.9269 8.68756 19.9837 8.7192Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                </button>
                 <section id="globalSettings" aria-label="Settings" hidden>
                     <h2>Settings</h2>
                     <div id="masterVolumeControl">
                         <label for="masterVolume">Master volume</label>
+                        <img class="volume-icon" src="icons/soundboard/Volume_Max.svg" alt="" aria-hidden="true">
                         <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="1">
                         <output id="masterVolumeValue" for="masterVolume">100%</output>
+                    </div>
+                    <div id="fadeOutControl">
+                        <label for="fadeOut">Pad stop fade</label>
+                        <input type="range" id="fadeOut" min="0" max="3" step="0.1" value="0">
+                        <output id="fadeOutValue" for="fadeOut">0.0 s</output>
                     </div>
                     <fieldset id="playbackMode" class="settings-option">
                         <legend>Mono / Poly</legend>
@@ -43,6 +61,11 @@
                         <label><input type="radio" name="viewMode" value="normal" checked> Normal</label>
                         <label><input id="compactMode" type="radio" name="viewMode" value="compact"> Compact</label>
                     </fieldset>
+                    <div id="paletteControl">
+                        <label for="paletteSelect">Colour palette</label>
+                        <select id="paletteSelect"></select>
+                        <div id="paletteSwatches"></div>
+                    </div>
                 </section>
             </div>
         </div>
@@ -75,11 +98,11 @@
                 </div>
                 <p id="startTimeLabel">Start: 0.00 s</p>
                 <p id="endTimeLabel" >End: 0.00 s</p>  
-                <button class="controlButton" id="playButton">↺</button>
-                <button class="controlButton" id="playPauseButton">▶</button>
-                <button class="controlButton" id="stopButton">■</button>
-                <button class="controlButton" id="trashButton">🗑</button>
-                <button class="controlButton" id="closeSettings" >×</button>
+                <button class="controlButton" id="playButton" aria-label="Play from start"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5V19M18 10.5713V13.4287C18 15.2557 17.9998 16.1693 17.6162 16.6958C17.2817 17.1549 16.7679 17.4496 16.2028 17.5073C15.5548 17.5733 14.7656 17.113 13.1875 16.1924L10.7305 14.7592C9.17859 13.8539 8.40224 13.401 8.14062 12.8105C7.91202 12.2946 7.91202 11.7062 8.14062 11.1902C8.40267 10.5988 9.18117 10.1446 10.7383 9.2363L13.1875 7.80762L13.1895 7.80644C14.7663 6.88663 15.5551 6.42653 16.2028 6.49256C16.7679 6.55017 17.2817 6.84556 17.6162 7.30469C17.9998 7.83111 18 8.74424 18 10.5713Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="controlButton" id="playPauseButton" aria-label="Play"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.66698V17.3336C5 18.2132 5 18.6527 5.18509 18.9129C5.34664 19.1401 5.59564 19.2891 5.87207 19.3248C6.1888 19.3657 6.57645 19.1593 7.35254 18.7454L17.3525 13.4121C18.212 12.9537 18.6418 12.7241 18.7826 12.4189C18.9053 12.1531 18.9053 11.8462 18.7826 11.5803C18.642 11.2756 18.2132 11.0469 17.3562 10.5898L17.3525 10.5882L7.35254 5.25487C6.57701 4.84126 6.18868 4.63415 5.87207 4.67499C5.59564 4.71064 5.34664 4.85977 5.18509 5.08691C5 5.34715 5 5.78742 5 6.66698Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="controlButton" id="stopButton" aria-label="Stop"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 15.8002V8.2002C5 7.08009 5 6.51962 5.21799 6.0918C5.40973 5.71547 5.71547 5.40973 6.0918 5.21799C6.51962 5 7.08009 5 8.2002 5H15.8002C16.9203 5 17.4801 5 17.9079 5.21799C18.2842 5.40973 18.5905 5.71547 18.7822 6.0918C19 6.5192 19 7.07899 19 8.19691V15.8031C19 16.921 19 17.48 18.7822 17.9074C18.5905 18.2837 18.2842 18.5905 17.9079 18.7822C17.4805 19 16.9215 19 15.8036 19H8.19691C7.07899 19 6.5192 19 6.0918 18.7822C5.71547 18.5905 5.40973 18.2837 5.21799 17.9074C5 17.4796 5 16.9203 5 15.8002Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="controlButton" id="trashButton" aria-label="Delete sound"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 10V17M10 10V17M6 6V17.8C6 18.9201 6 19.4798 6.21799 19.9076C6.40973 20.2839 6.71547 20.5905 7.0918 20.7822C7.5192 21 8.07899 21 9.19691 21H14.8031C15.921 21 16.48 21 16.9074 20.7822C17.2837 20.5905 17.5905 20.2839 17.7822 19.9076C18 19.4802 18 18.921 18 17.8031V6M6 6H8M6 6H4M8 6H16M8 6C8 5.06812 8 4.60241 8.15224 4.23486C8.35523 3.74481 8.74432 3.35523 9.23438 3.15224C9.60192 3 10.0681 3 11 3H13C13.9319 3 14.3978 3 14.7654 3.15224C15.2554 3.35523 15.6447 3.74481 15.8477 4.23486C15.9999 4.6024 16 5.06812 16 6M16 6H18M18 6H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="controlButton" id="closeSettings" aria-label="Close settings"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 16L12 12L16 16M16 8L12 12L8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
         </div>
 
@@ -94,9 +117,9 @@
             <input type="range" id="volumeSlider" min="0" max="2" step="0.01">
         </div>
         <div id="waveformZoom">
-            <button type="button" id="zoomOut" aria-label="Zoom out waveform">−</button>
+            <button type="button" id="zoomOut" aria-label="Zoom out waveform"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10H13M15 15L21 21M10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10C17 13.866 13.866 17 10 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <span id="zoomLevel">1×</span>
-            <button type="button" id="zoomIn" aria-label="Zoom in waveform">+</button>
+            <button type="button" id="zoomIn" aria-label="Zoom in waveform"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10H13M10 7V13M15 15L21 21M10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10C17 13.866 13.866 17 10 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div id="waveformOverview" aria-label="Waveform overview">
                 <canvas id="overviewCanvas" aria-hidden="true"></canvas>
                 <div id="overviewSelection" role="slider" tabindex="0" aria-label="Visible waveform position"></div>

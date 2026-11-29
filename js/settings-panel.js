@@ -158,7 +158,17 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
     // The ⏯ button shows ⏸ while the shown sound is playing, ▶ otherwise.
     function updatePlayPauseIcon() {
         const playing = playingSounds.has(settingsSound);
-        playPauseButton.textContent = playing ? "⏸" : "▶";
+        playPauseButton.replaceChildren();
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("class", "accent-icon");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("fill", "none");
+        icon.setAttribute("aria-hidden", "true");
+        icon.innerHTML = playing
+            ? '<path d="M15 18.5V5.5C15 5.03534 15 4.80257 15.0384 4.60938C15.1962 3.81599 15.816 3.19624 16.6094 3.03843C16.8026 3 17.0353 3 17.5 3C17.9647 3 18.197 3 18.3902 3.03843C19.1836 3.19624 19.8041 3.81599 19.9619 4.60938C20 4.80087 20 5.03125 20 5.48777V18.5122C20 18.9687 20 19.1987 19.9619 19.3902C19.8041 20.1836 19.184 20.8041 18.3906 20.9619C18.1974 21.0003 17.9642 21.0003 17.4996 21.0003C17.0349 21.0003 16.8026 21.0003 16.6094 20.9619C15.816 20.8041 15.1962 20.1836 15.0384 19.3902C15 19.197 15 18.9647 15 18.5ZM4 18.5V5.5C4 5.03534 4 4.80257 4.03843 4.60938C4.19624 3.81599 4.81599 3.19624 5.60938 3.03843C5.80257 3 6.03535 3 6.5 3C6.96465 3 7.19698 3 7.39018 3.03843C8.18356 3.19624 8.8041 3.81599 8.96191 4.60938C9 4.80087 9 5.03125 9 5.48777V18.5122C9 18.9687 9 19.1987 8.96191 19.3902C8.8041 20.1836 8.18401 20.8041 7.39062 20.9619C7.19743 21.0003 6.96421 21.0003 6.49956 21.0003C6.0349 21.0003 5.80257 21.0003 5.60938 20.9619C4.81599 20.8041 4.19624 20.1836 4.03843 19.3902C4 19.197 4 18.9647 4 18.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+            : '<path d="M5 6.66698V17.3336C5 18.2132 5 18.6527 5.18509 18.9129C5.34664 19.1401 5.59564 19.2891 5.87207 19.3248C6.1888 19.3657 6.57645 19.1593 7.35254 18.7454L17.3525 13.4121C18.212 12.9537 18.6418 12.7241 18.7826 12.4189C18.9053 12.1531 18.9053 11.8462 18.7826 11.5803C18.642 11.2756 18.2132 11.0469 17.3562 10.5898L17.3525 10.5882L7.35254 5.25487C6.57701 4.84126 6.18868 4.63415 5.87207 4.67499C5.59564 4.71064 5.34664 4.85977 5.18509 5.08691C5 5.34715 5 5.78742 5 6.66698Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+        playPauseButton.appendChild(icon);
+        playPauseButton.setAttribute("aria-label", playing ? "Pause" : "Play");
     }
 
     function openSettings(sound) {
@@ -471,7 +481,7 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
     volumeSlider.addEventListener("input", () => {
         if (!settingsSound) return;
         settingsSound.volume = Number(volumeSlider.value);
-        settingsSound.gainNode.gain.value = settingsSound.volume;  // live audio
+        if (!settingsSound.fading) settingsSound.gainNode.gain.value = settingsSound.volume;  // live audio
         drawWaveform(settingsSound);                               // live visual rescale
         drawOverview(settingsSound);
     });
