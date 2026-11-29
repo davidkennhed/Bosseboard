@@ -5,20 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bosseboard</title>
     <link rel="icon" href="favicon.png">
-    <script src="script.js" defer></script>
+    <script defer src="js/audiofile.js"></script>
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/playback.js"></script>
+    <script defer src="js/settings-panel.js"></script>
+    <script defer src="js/soundboard.js"></script>
+    <script defer src="js/backup.js"></script>
+    <script defer src="js/app.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <button id="addSoundButton" class="topButton">+ Add sound</button>
-    <button id="addDividerButton" class="topButton">— Add divider</button>
-    <button id="importButton" class="topButton">Import soundboard</button>
-    <button id="exportButton" class="topButton">Export soundboard</button>
-
+    <header id="toolbar">
+        <div class="toolbar-buttons">
+            <button id="addSoundButton" class="topButton">+ Add sound</button>
+            <button id="addDividerButton" class="topButton">— Add divider</button>
+            <button id="importButton" class="topButton">Import soundboard</button>
+            <button id="exportButton" class="topButton">Export soundboard</button>
+        </div>
+        <div class="toolbar-actions">
+            <input type="search" id="soundSearch" aria-label="Search sounds" placeholder="Search">
+            <div id="globalSettingsContainer">
+                <button id="globalSettingsButton" type="button" aria-label="Settings" aria-expanded="false" aria-controls="globalSettings">⚙</button>
+                <section id="globalSettings" aria-label="Settings" hidden>
+                    <h2>Settings</h2>
+                    <div id="masterVolumeControl">
+                        <label for="masterVolume">Master volume</label>
+                        <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="1">
+                        <output id="masterVolumeValue" for="masterVolume">100%</output>
+                    </div>
+                    <fieldset id="playbackMode" class="settings-option">
+                        <legend>Mono / Poly</legend>
+                        <label><input type="radio" name="playbackMode" value="mono"> Mono</label>
+                        <label><input id="polyMode" type="radio" name="playbackMode" value="poly" checked> Poly</label>
+                    </fieldset>
+                    <fieldset id="viewMode" class="settings-option">
+                        <legend>Normal / Compact</legend>
+                        <label><input type="radio" name="viewMode" value="normal" checked> Normal</label>
+                        <label><input id="compactMode" type="radio" name="viewMode" value="compact"> Compact</label>
+                    </fieldset>
+                </section>
+            </div>
+        </div>
+    </header>
 
     <input
         type="file"
         id="soundFileInput"
-        accept="audio/*"
+        accept=".mp3,.wav,.flac,.aiff,.aif"
         multiple
         hidden
     >
@@ -32,12 +65,13 @@
             <div id="settingsControls" class="header-item">
             
                 <div id="swatches">
-                    <div class="swatch" id="swatch1" data-color="#fbe65e" data-textcolor="#000000"></div>
-                    <div class="swatch" id="swatch2" data-color="#9de451" data-textcolor="#000000"></div>
-                    <div class="swatch" id="swatch3" data-color="#5addc3" data-textcolor="#000000"></div>
-                    <div class="swatch" id="swatch4" data-color="#5f75da" data-textcolor="#FFFFFF"></div>
-                    <div class="swatch" id="swatch5" data-color="#f45fc8" data-textcolor="#FFFFFF"></div>
-                    <div class="swatch" id="swatch6" data-color="#34343a" data-textcolor="#FFFFFF"></div>
+                    <div class="swatch" id="swatch0"></div>
+                    <div class="swatch" id="swatch1"></div>
+                    <div class="swatch" id="swatch2"></div>
+                    <div class="swatch" id="swatch3"></div>
+                    <div class="swatch" id="swatch4"></div>
+                    <div class="swatch" id="swatch5"></div>
+                    <div class="swatch" id="swatch6"></div>
                 </div>
                 <p id="startTimeLabel">Start: 0.00 s</p>
                 <p id="endTimeLabel" >End: 0.00 s</p>  
@@ -59,7 +93,22 @@
             </div>
             <input type="range" id="volumeSlider" min="0" max="2" step="0.01">
         </div>
+        <div id="waveformZoom">
+            <button type="button" id="zoomOut" aria-label="Zoom out waveform">−</button>
+            <span id="zoomLevel">1×</span>
+            <button type="button" id="zoomIn" aria-label="Zoom in waveform">+</button>
+            <div id="waveformOverview" aria-label="Waveform overview">
+                <canvas id="overviewCanvas" aria-hidden="true"></canvas>
+                <div id="overviewSelection" role="slider" tabindex="0" aria-label="Visible waveform position"></div>
+                <div id="overviewStart" class="overview-handle" role="slider" tabindex="0" aria-label="Visible waveform start"></div>
+                <div id="overviewEnd" class="overview-handle" role="slider" tabindex="0" aria-label="Visible waveform end"></div>
+            </div>
+        </div>
     </div>
     <div id="bottom"></div>
+    <div id="dragOverlay" hidden aria-hidden="true">
+        <div class="drag-overlay-frame">Drag and drop to import files</div>
+    </div>
+    <div id="errorNotifications" aria-live="polite"></div>
 </body>
 </html>

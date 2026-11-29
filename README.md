@@ -4,7 +4,13 @@ En soundboard som körs direkt i webbläsaren (jag använder Chrome).
 
 ## Hur gör man?
 
-Du använder soundboarden genom att starta en lokal server. Jag använder en extension i VS Code som heter Live Server. Men du behöver alltså inte installera något.
+Öppna `index.html` i webbläsaren, eller starta appen med en lokal server som Live Server i VS Code.
+
+### Kodstruktur
+
+JavaScript-filerna finns i `js/`. `app.js` startar appen och kopplar ihop
+`storage.js`, `audiofile.js`, `playback.js`, `soundboard.js`,
+`settings-panel.js` och `backup.js`. Filerna laddas i ordning via `index.html`.
 
 ### Importera hel soundboard
 
@@ -12,27 +18,37 @@ Vill du kolla att allt fungerar, eller bara gillade ljuden jag använde på n0g,
 
 ### Lägga till egna ljud
 
-Klicka på "Add sound" och välj en eller flera ljudfiler. De ska då dyka upp som varsin box.
+Klicka på "Add sound" och välj en eller flera ljudfiler i MP3-, WAV-, FLAC- eller okomprimerat AIFF-format, eller dra och släpp dem var som helst på sidan. De ska då dyka upp som varsin box.
 
 ### Spela upp
 
-- Klicka på en ruta för att spela. Klicka igen för att stoppa.
+- Klicka på en ruta för att spela. Klicka igen för att stoppa just det ljudet.
 - Mellanslag spelar och pausar det ljud som senast markerades.
+
+### Globala inställningar
+
+Klicka på kugghjulet (⚙) högst upp till höger:
+
+- "Master volume" justerar volymen för alla ljud utan att ändra ljudens individuella volymer.
+- "Mono / Poly" väljer om ett eller flera ljud kan spelas samtidigt. Poly är standard; när du byter till Mono fortsätter det senast startade ljudet som fortfarande spelas.
+- "Normal / Compact" väljer mellan vanliga rutor och rutor utan mellanrum eller rundade hörn.
 
 ### Inställningar
 
-Klicka på kugghjulet (⚙) i hörnet på en ruta. Då öppnas inställningspanelen längst ner:
+Klicka på pilen (⬇️) längst ner på en ruta. Då öppnas inställningspanelen längst ner:
 
 - Klippa: dra i de vita strecken för att bestämma start och slut.
+- Zooma vågformen: använd + och −, rulla uppåt/nedåt eller nyp med pekplattan över vågformen. Rulla åt sidan för att flytta vyn, eller dra i översikten och dess kanter.
 - Volym: det finns ett reglage längst till höger för att justera volymen.
-- Färg: klicka på en färgruta för att ge boxen en färg, kan vara trevligt för att organisera ljud.
+- Färg: klicka på en färgruta för att ge boxen en färg, kan vara trevligt för att organisera ljud. Den valda färgrutan har en vit ram. Nya rutor får den första färgen som standard. Rutorna följer färgrutornas färger när paletten ändras, och textfärgen anpassas efter bakgrunden.
 - Byta namn på ljud: klicka på titeln (i inställningspanelen), skriv, och tryck enter (eller klicka utanför).
-- Knappar: ↺ spelar från början, ▶/⏯ spelar och pausar, ■ stoppar, 🗑 tar bort ljudet, × stänger panelen.
+- Knappar: ↺ spelar från början, ▶/⏯ spelar och pausar, ■ stoppar det valda ljudet, 🗑 tar bort ljudet, × stänger panelen.
 
 ### Organisera
 
+- Sökfältet högst upp filtrerar ljuden direkt efter namn. Rensa sökningen för att visa hela soundboarden igen.
 - Dra rutorna för att ändra ordning.
-- "Add divider" lägger in ett streck/radbrytning så att du kan dela upp ljuden i grupper. Dividers läggs till längst ner på sidan och går också att dra runt. Dubbelklicka på dividern för att ta bort den.
+- "Add divider" lägger in ett streck/radbrytning så att du kan dela upp ljuden i grupper. Dividers läggs till högst upp på sidan och går också att dra runt. Dubbelklicka på dividern för att ta bort den.
 
 ### Spara och säkerhetskopiera
 

@@ -1,13 +1,20 @@
 :root {
-    --bg: #212124;
+    --bg: #1d1d1d;
     --panel: #2b2b2f;
     --card: #34343a;
     --card-hover: #3e3e45;
     --text: #f2f2f4;
     --text-muted: #a4a4ad;
-    --accent: #f7add8;
-    --accent-strong: #ec6fb4;
+    --accent: #eecc44;
+    --accent-strong: #b38f00;
     --accent-ink: #2a1420;
+    --swatch0: #2e2e2e;
+    --swatch1: #e3b600;
+    --swatch2: #ea3d4b;
+    --swatch3: #de8032;
+    --swatch4: #738af2;
+    --swatch5: #219ebc;
+    --swatch6: #73bf8c;
     --radius: 16px;
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
@@ -23,6 +30,72 @@ body {
     min-height: 100vh;
     padding: 20px;
     margin: 0;
+}
+
+#dragOverlay:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(60, 60, 60, 0.5);
+    color: #fff;
+    font-size: clamp(24px, 4vw, 48px);
+    font-weight: 600;
+    text-align: center;
+    pointer-events: none;
+    animation: dragOverlayFadeIn 0.5s ease-out;
+}
+
+.drag-overlay-frame {
+    max-width: 100%;
+    padding: clamp(24px, 5vw, 64px);
+    border-radius: 20px;
+    border: 20px dashed #fff;
+}
+
+@keyframes dragOverlayFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #dragOverlay:not([hidden]) {
+        animation: none;
+    }
+}
+
+#errorNotifications {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 101;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: calc(100vw - 40px);
+}
+
+.error-notification {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    overflow-wrap: anywhere;
+}
+
+.error-notification button {
+    flex: none;
+    padding: 0 3px;
+    background: transparent;
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
 }
 
 h1, h2, h3, h4, h5, h6, p {
@@ -48,25 +121,153 @@ button {
     transition: background-color 0.15s ease, transform 0.05s ease;
 }
 
-.topButton{
+button:hover:not(:disabled, .sound-play, .sound-editor) {
+    background-color: var(--accent-strong);
+}
+
+.error-notification button:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+#toolbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
     margin-bottom: 20px;
-    margin-right: 10px;
+}
+
+.toolbar-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.toolbar-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex: none;
+}
+
+#soundSearch {
+    width: clamp(110px, 16vw, 220px);
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+}
+
+#soundSearch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+    #toolbar {
+        flex-wrap: wrap;
+    }
+
+    .toolbar-actions {
+        order: -1;
+        margin-left: auto;
+    }
+
+    .toolbar-buttons {
+        flex-basis: 100%;
+    }
+}
+
+#globalSettingsContainer {
+    position: relative;
+    flex: none;
+}
+
+#globalSettingsButton {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 16px;
+}
+
+#globalSettings {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(320px, calc(100vw - 40px));
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+#globalSettings h2 {
+    margin-bottom: 16px;
+    font-size: 18px;
+}
+
+#masterVolumeControl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+#masterVolume {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+#masterVolumeValue {
+    min-width: 3em;
+    font-variant-numeric: tabular-nums;
+}
+
+.settings-option {
+    display: flex;
+    gap: 20px;
+    min-width: 0;
+    margin: 12px 0 0;
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+}
+
+.settings-option legend {
+    margin-bottom: 6px;
+}
+
+.settings-option label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.settings-option input {
+    margin: 0;
+    accent-color: var(--accent-strong);
+    cursor: pointer;
+}
+
+.settings-option input:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
 }
 
 .controlButton{
     height: 40px;
     width: 40px;
     padding: 0;
-}
-
-#addSoundButton:hover {
-    background-color: var(--accent-strong);
-}
-
-
-.sound-button.playing {
-    border-color: var(--accent-strong);
-    box-shadow: 0 0 0 2px var(--accent-strong);
 }
 
 /* ---- Soundboard grid ---- */
@@ -77,28 +278,43 @@ button {
     gap: 14px;
 }
 
+#soundboard > [hidden] {
+    display: none;
+}
+
+#soundboard.compact {
+    gap: 0;
+}
+
+#soundboard.compact .sound-button {
+    border-radius: 0;
+}
+
 /* ---- Sound card ---- */
 
 .sound-button {
+    --marker-color: var(--swatch0);
     position: relative;
     aspect-ratio: 1 / 1;
     width: 100%;
-    background-color: var(--card);
+    background-color: var(--marker-color);
     color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: var(--radius);
-    padding: 12px;
-    cursor: pointer;
-    display: grid;
-    grid-template-rows: 1fr auto;
-    place-items: center;
-    gap: 8px;
-    font-family: var(--font);
-    transition: background-color 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    transition: box-shadow 0.15s ease;
 }
 
 .sound-button:hover {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+#soundboard.compact .sound-button:hover:not(.playing) {
+    box-shadow: none;
+}
+
+.sound-button.playing {
+    z-index: 1;
+    box-shadow: 0 0 0 7px var(--accent-strong);
 }
 
 .sound-button.dragging { opacity: 0.4; }
@@ -115,20 +331,25 @@ button {
 
 .divider.dragging { opacity: 0.4; }
 
-#color-panel {
+.sound-play {
     position: absolute;
-    top: 8px;
-    left: 8px;
-    border-radius: 16px;
-    width: 20px;
-    height: 20px;
-    background-color: #34343a; /* default color, will be overridden by JS */
-    pointer-events: none; /* so clicks pass through to the button */
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--text);
+    border-radius: inherit;
+    transition: transform 0.05s ease;
 }
 
-/* Sound title — clamped to two lines, never overflows */
+.sound-button:hover .sound-play {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+/* Sound title — clamped to three lines, never overflows */
 .sound-name {
-    grid-row: 2;
     width: 100%;
     text-align: center;
     font-size: 13px;
@@ -137,31 +358,32 @@ button {
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     word-break: break-word;
 }
 
-/* Settings gear — corner button with a real tap target */
-.settings-icon {
+.sound-editor {
     position: absolute;
-    top: 3px;
-    right: 3px;
+    bottom: 0;
+    left: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+    width: 100%;
+    height: 20%;
+    padding: 0;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: color-mix(in srgb, var(--marker-color) 40%, black);
     font-size: 16px;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.settings-icon:hover {
-    background-color: rgba(255, 255, 255, 0.12);
-    color: var(--text);
+#soundboard.compact .sound-editor {
+    border-radius: 0;
+}
+
+.sound-editor:hover {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3));
 }
 
 /* ---- Settings panel ---- */
@@ -171,7 +393,7 @@ button {
     left: 0;
     position: fixed;
     width: 100%;
-    height: 240px;
+    height: 300px;
     background: var(--panel);
     color: var(--text);
     padding: 20px;
@@ -253,7 +475,76 @@ button {
    the canvas's intrinsic (backing-store) width, and because drawWaveform sizes
    the canvas from its own rendered width, the two feed each other and the canvas
    grows without bound every frame. */
-#waveformWrapper { flex: 1; min-width: 0; position: relative; }
+#waveformWrapper { flex: 1; min-width: 0; position: relative; overflow: hidden; }
+
+#waveformZoom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+#waveformZoom button {
+    padding: 2px 10px;
+    font-size: 18px;
+}
+
+#waveformZoom button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+#waveformOverview {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    position: relative;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 6px;
+    touch-action: none;
+    cursor: pointer;
+}
+
+#overviewCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#waveform,
+#overviewCanvas {
+    color: var(--accent);
+}
+
+#overviewSelection {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    border-top: 2px solid var(--text);
+    border-bottom: 2px solid var(--text);
+    cursor: grab;
+}
+
+.overview-handle {
+    position: absolute;
+    top: 0;
+    width: 8px;
+    height: 100%;
+    transform: translateX(-50%);
+    background: var(--text);
+    border-radius: 3px;
+    cursor: ew-resize;
+}
+
+#overviewSelection:focus-visible,
+.overview-handle:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: -2px;
+}
 
 #waveform {
     width: 100%;
@@ -307,7 +598,7 @@ button {
     position: absolute;
     top: 0;
     height: 100%;
-    background: rgba(247, 173, 216, 0.2); /* your accent, translucent */
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
     pointer-events: none;                  /* clicks pass through to handles */
 }
 
@@ -323,14 +614,20 @@ button {
     border-radius: 4px;
 }
 
-#swatch1 { background-color: #fbe65e; }
-#swatch2 { background-color: #9de451; }
-#swatch3 { background-color: #5addc3; }
-#swatch4 { background-color: #5f75da; }
-#swatch5 { background-color: #f45fc8; }
-#swatch6 { background-color: #34343a; }
+.swatch.selected {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+}
+
+#swatch0 { background-color: var(--swatch0); }
+#swatch1 { background-color: var(--swatch1); }
+#swatch2 { background-color: var(--swatch2); }
+#swatch3 { background-color: var(--swatch3); }
+#swatch4 { background-color: var(--swatch4); }
+#swatch5 { background-color: var(--swatch5); }
+#swatch6 { background-color: var(--swatch6); }
 
 #bottom {
-    height: 240px;
+    height: 300px;
     width: 100%;
 }

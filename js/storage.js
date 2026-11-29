@@ -1,0 +1,71 @@
+window.Bosseboard.createStorage = function createStorage(showError) {
+    let db;
+
+    function open(onReady) {
+        const request = indexedDB.open("SoundboardDB", 1);
+        request.onupgradeneeded = (event) => {
+            db = event.target.result;
+            db.createObjectStore("sounds", { keyPath: "id" });
+        };
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            console.log("Database ready");
+            onReady();
+        };
+        request.onerror = (event) => {
+            console.error("Database error:", event.target.error);
+            showError("Database error: " + event.target.error.message);
+        };
+    };
+
+    function saveSound(sound) {
+        const record = {
+            id: sound.id,
+            name: sound.name,
+            file: sound.file,
+            volume: sound.volume,
+            startTime: sound.startTime,
+            endTime: sound.endTime,
+            waveform: sound.waveform,
+            color: sound.color,
+            order: sound.order
+        };
+
+        const transaction = db.transaction("sounds", "readwrite");
+        transaction.onerror = () => {
+            console.error("Could not save sound:", transaction.error);
+            showError("Could not save sound: " + sound.name);
+        };
+        transaction.objectStore("sounds").put(record);
+    }
+
+    // Read every stored record (metadata + audio Blob) out of IndexedDB.
+    function getAllSounds() {
+        return new Promise((resolve, reject) => {
+            const req = db.transaction("sounds", "readonly").objectStore("sounds").getAll();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    function saveDivider(record) {
+        db.transaction("sounds", "readwrite").objectStore("sounds").put(record);
+    }
+
+    function deleteRecord(id) {
+        db.transaction("sounds", "readwrite").objectStore("sounds").delete(id);
+    }
+
+    function importRecords(records, onComplete) {
+        const tx = db.transaction("sounds", "readwrite");
+        const store = tx.objectStore("sounds");
+        records.forEach((record) => store.put(record));
+        tx.oncomplete = onComplete;
+        tx.onerror = () => {
+            console.error("Import failed:", tx.error);
+            showError("Import failed: " + tx.error);
+        };
+    }
+
+    return { open, saveSound, getAllSounds, saveDivider, deleteRecord, importRecords };
+}
