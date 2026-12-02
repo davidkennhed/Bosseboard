@@ -6,6 +6,25 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
     const settingsPanel = document.getElementById("settingsPanel");
     const settingsTitle = document.getElementById("settingsTitle");
     const closeSettingsButton = document.getElementById("closeSettings");
+    const fitSettingsTitle = () => {
+        const minSize = 14;
+        const maxSize = 28;
+        let low = minSize;
+        let high = maxSize;
+
+        settingsTitle.style.fontSize = `${maxSize}px`;
+        if (settingsTitle.scrollWidth <= settingsTitle.clientWidth) return;
+
+        while (low < high) {
+            const size = Math.ceil((low + high) / 2);
+            settingsTitle.style.fontSize = `${size}px`;
+            if (settingsTitle.scrollWidth <= settingsTitle.clientWidth) low = size;
+            else high = size - 1;
+        }
+        settingsTitle.style.fontSize = `${low}px`;
+    };
+    const settingsTitleObserver = new ResizeObserver(fitSettingsTitle);
+    settingsTitleObserver.observe(settingsTitle);
 
     const startHandle = document.getElementById("startHandle");
     const endHandle   = document.getElementById("endHandle");
@@ -189,6 +208,7 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
         updateSelectedSwatch();
         settingsTitle.textContent = sound.name;
         settingsPanel.hidden = false; // must be visible before measuring the canvas
+        fitSettingsTitle();
         volumeSlider.value = sound.volume;
         drawOverview(sound);
         updateZoomControls(sound);
@@ -476,6 +496,8 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
 
     function updateLabels(sound) {
         const end = sound.endTime ?? sound.audio.duration;
+        document.getElementById("lengthTimeLabel").textContent =
+            "Selected length: " + (end - sound.startTime).toFixed(3) + " s";
         document.getElementById("startTimeLabel").textContent =
             "Start: " + sound.startTime.toFixed(3) + " s";
         document.getElementById("endTimeLabel").textContent =
@@ -507,6 +529,8 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
         getSelection().selectAllChildren(settingsTitle); // select the text to type over it
     });
 
+    settingsTitle.addEventListener("input", fitSettingsTitle);
+
     settingsTitle.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
             event.preventDefault();          // no newline
@@ -525,6 +549,7 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
         const newName = settingsTitle.textContent.trim();
         if (!newName) {                                  // don't allow a blank name
             settingsTitle.textContent = settingsSound.name;
+            fitSettingsTitle();
             return;
         }
 
@@ -533,6 +558,7 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
         settingsSound.button.querySelector(".sound-name").textContent = newName; // update the card
         getSoundboard().updateSoundVisibility(settingsSound.button);
         saveSound(settingsSound);                        // persist
+        fitSettingsTitle();
     });
 
     function close() {

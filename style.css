@@ -1,3 +1,11 @@
+@font-face {
+    font-family: "AnnonceW01-Regular";
+    src: url("fonts/AnnonceW01-Regular.woff2") format("woff2"),
+         url("fonts/AnnonceW01-Regular.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+}
+
 :root {
     --bg: #0f0f0f;
     --panel: #151515;
@@ -5,18 +13,22 @@
     --card-hover: #3e3e45;
     --text: #f2f2f4;
     --text-muted: #a4a4ad;
-    --accent: #F0C900;
-    --accent-strong: rgb(167, 134, 0);
+    --accent: var(--swatch1);
+    --accent-strong: color-mix(in srgb, var(--swatch1) 70%, black);
     --accent-ink: #2a1420;
     --swatch0: #2e2e2e;
-    --swatch1: hsl(50, 100%, 47%);
+    --swatch1: #f0c900;
     --swatch2: hsl(355, 80%, 58%);
     --swatch3: #de8032;
     --swatch4: #738af2;
     --swatch5: #219ebc;
     --swatch6: #73bf8c;
-    --radius: 16px;
-    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --radius: 3px;
+    /* --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; */
+    /*--font: "TradeGothic LT Bold", Helvetica, Arial, sans-serif;*/
+    --font: "Apple Garamond", Helvetica, Arial, sans-serif;
+    --font-heading: "AnnonceW01-Regular", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 * {
@@ -123,7 +135,7 @@ button,
     background-color: var(--accent);
     color: var(--accent-ink);
     font-family: var(--font);
-    font-size: 14px;
+    font-size: 18px;
     font-weight: 600;
     border: none;
     padding: 12px 20px;
@@ -152,10 +164,54 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 }
 
 .toolbar-buttons {
+    --toolbar-hover-background: color-mix(in srgb, var(--swatch1) 85%, black);
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 20;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     min-width: 0;
+    max-width: calc(100vw - 40px);
+}
+
+.toolbar-buttons::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    z-index: -1;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    pointer-events: none;
+}
+
+body:has(#settingsPanel:not([hidden])) .toolbar-buttons {
+    display: none;
+}
+
+.toolbar-buttons button,
+#settingsTitle {
+    font-family: var(--font-heading);
+}
+
+.toolbar-buttons button {
+    background-color: var(--swatch1);
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.95);
+}
+
+.toolbar-buttons button:hover:not(:disabled) {
+    background-color: var(--toolbar-hover-background);
+}
+
+.toolbar-buttons.light-text button,
+.toolbar-buttons.light-text-hover button:hover:not(:disabled) {
+    color: #fff;
+}
+
+.toolbar-buttons.light-text .button-icon,
+.toolbar-buttons.light-text-hover button:hover:not(:disabled) .button-icon {
+    filter: none;
 }
 
 .toolbar-buttons button,
@@ -182,6 +238,7 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
     align-items: flex-start;
     gap: 10px;
     flex: none;
+    margin-left: auto;
 }
 
 .search-control {
@@ -310,15 +367,35 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 #colourDialog h2 {
     margin-bottom: 16px;
     font-size: 18px;
+    font-family: var(--font-heading);
 }
 
 #masterVolumeControl,
 #fadeOutControl {
-    display: flex;
+    display: grid;
     align-items: center;
     gap: 8px;
     margin-bottom: 16px;
     font-size: 14px;
+}
+
+#masterVolumeControl {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+#fadeOutControl {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+#masterVolumeControl label,
+#fadeOutControl label {
+    grid-column: 1 / -1;
+    font-family: var(--font-heading);
+}
+
+#fadeOutControl input,
+#fadeOutControl output {
+    grid-row: 2;
 }
 
 #masterVolume,
@@ -329,17 +406,73 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
     cursor: pointer;
 }
 
+#masterVolume {
+    grid-row: 2;
+    grid-column: 1;
+}
+
+#masterVolumeValue {
+    grid-row: 2;
+    grid-column: 2;
+}
+
+#fadeOut {
+    grid-column: 1;
+}
+
+#fadeOutValue {
+    grid-column: 2;
+}
+
 #masterVolumeValue,
 #fadeOutValue {
     min-width: 3em;
     font-variant-numeric: tabular-nums;
 }
 
-.volume-icon {
-    width: 18px;
-    height: 18px;
-    flex: none;
-    filter: invert(1);
+.range-fill {
+    --range-track: #1c1c1e;
+    --range-progress: var(--accent);
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: var(--range-track);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.range-fill::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #0c0c0d;
+    border: 3px solid var(--range-progress);
+    box-sizing: border-box;
+    box-shadow: -220px 0 0 209px var(--range-progress);
+}
+
+.range-fill::-moz-range-track {
+    height: 22px;
+    background: var(--range-track);
+    border-radius: 999px;
+}
+
+.range-fill::-moz-range-progress {
+    height: 22px;
+    background: var(--range-progress);
+    border-radius: 999px;
+}
+
+.range-fill::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #0c0c0d;
+    border: 3px solid var(--range-progress);
+    box-sizing: border-box;
 }
 
 .settings-option {
@@ -355,6 +488,49 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 
 .settings-option legend {
     margin-bottom: 6px;
+    font-family: var(--font-heading);
+}
+
+#playbackMode legend {
+    width: 100%;
+}
+
+#playbackModeHelpButton {
+    float: right;
+    padding: 0;
+    margin-left: 8px;
+    background: transparent;
+    color: var(--swatch1);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: normal;
+    text-decoration: underline;
+}
+
+#playbackModeHelpButton:hover {
+    background: transparent;
+}
+
+#playbackModeHelpButton:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+}
+
+#playbackModeHelp {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    background: var(--card);
+    font-size: 14px;
+}
+
+#playbackModeHelp p + p {
+    margin-top: 8px;
+}
+
+#paletteControl label {
+    font-family: var(--font-heading);
 }
 
 .settings-option label {
@@ -363,6 +539,7 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
     flex: 1;
     align-items: center;
     justify-content: center;
+    font-family: var(--font-heading);
 }
 
 .settings-option label:first-of-type {
@@ -419,6 +596,7 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 .palette-hex {
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
+    font-family: var(--font-mono);
 }
 
 #paletteSwatches .palette-swatch {
@@ -481,6 +659,7 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
     background: var(--card);
     color: var(--text);
     font: inherit;
+    font-family: var(--font-mono);
 }
 
 #colourConfirm:disabled {
@@ -587,8 +766,17 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 }
 
 .sound-button.playing {
+    --playing-outline: hsl(from var(--swatch1) h s max(l, 78));
     z-index: 1;
-    box-shadow: 0 0 0 7px var(--accent-strong);
+    box-shadow: 0 0 0 7px var(--playing-outline);
+}
+
+#soundboard:not(.compact) .sound-button:not(.playing) {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 8px 8px 0 rgba(0, 0, 0, 0.95);
+}
+
+#soundboard:not(.compact) .sound-button.playing {
+    box-shadow: 0 0 0 7px var(--playing-outline), 8px 8px 0 rgba(0, 0, 0, 0.95);
 }
 
 .sound-button.dragging { opacity: 0.4; }
@@ -626,7 +814,7 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 .sound-name {
     width: 100%;
     text-align: center;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 500;
     line-height: 1.25;
     overflow: hidden;
@@ -691,6 +879,11 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 }
 
 #settingsTitle {
+    color: var(--wave-color);
+    font-size: 28px;
+    flex: 1;
+    width: auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -712,12 +905,16 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 }
 
 #settingsControls {
+    flex: none;
+    width: auto;
     display: flex;
     flex-direction: row;
+    align-items: center;
     gap: 16px;
     justify-content: flex-end;
 }
 
+#lengthTimeLabel,
 #startTimeLabel,
 #endTimeLabel {
     font-size: 13px;
@@ -747,7 +944,13 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 #waveformRow {
     display: flex;
     gap: 16px;
-    height: 140px;
+    height: 132px;
+}
+
+#waveformTimes {
+    display: flex;
+    gap: 16px;
+    margin-top: 4px;
 }
 
 /* min-width: 0 is essential: without it the flex item refuses to shrink below
@@ -843,11 +1046,15 @@ button:hover:not(:disabled, .sound-play, .sound-editor),
 }
 
 #volumeSlider {
-    writing-mode: vertical-lr;  /* makes the range vertical (modern browsers) */
-    direction: rtl;             /* so loud is at the top, quiet at the bottom */
-    width: 8px;
-    accent-color: var(--accent); /* easy theming of a native slider */
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 22px;
+    height: 132px;
     cursor: pointer;
+}
+
+#volumeSlider::-webkit-slider-thumb {
+    box-shadow: 0 220px 0 209px var(--range-progress);
 }
 
 .trim-handle {

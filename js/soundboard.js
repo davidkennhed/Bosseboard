@@ -1,5 +1,14 @@
+window.Bosseboard.getContrastColor = function getContrastColor(red, green, blue) {
+    const linear = value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+    return luminance > 0.179 ? "#000" : "#fff";
+};
+
 window.Bosseboard.createSoundboard = function createSoundboard({ playback, storage, showError, originalColors, getSettings, getHiddenCategories }) {
-    const { prepareAudioFile, getWaveformData: extractWaveformData } = window.Bosseboard;
+    const { prepareAudioFile, getWaveformData: extractWaveformData, getContrastColor } = window.Bosseboard;
     const { audioContext, masterGain, playingSounds, playSound, stopSound } = playback;
     const { saveSound } = storage;
     const getWaveformData = (file, points) => extractWaveformData(file, audioContext, points);
@@ -47,12 +56,7 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
             colorContext.fillRect(0, 0, 1, 1);
         }
         const [red, green, blue] = colorContext.getImageData(0, 0, 1, 1).data;
-        const linear = value => {
-            const channel = value / 255;
-            return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-        };
-        const luminance = 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
-        playButton.style.color = luminance > 0.179 ? "#000" : "#fff";
+        playButton.style.color = getContrastColor(red, green, blue);
     }
 
     function updateSoundVisibility(element) {

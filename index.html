@@ -54,22 +54,25 @@
                     <h2>Settings</h2>
                     <div id="masterVolumeControl">
                         <label for="masterVolume">Master volume</label>
-                        <img class="volume-icon" src="icons/soundboard/Volume_Max.svg" alt="" aria-hidden="true">
-                        <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="1">
+                        <input type="range" class="range-fill" id="masterVolume" min="0" max="1" step="0.01" value="1" aria-label="Master volume">
                         <output id="masterVolumeValue" for="masterVolume">100%</output>
                     </div>
                     <div id="fadeOutControl">
-                        <label for="fadeOut">Pad stop fade</label>
-                        <input type="range" id="fadeOut" min="0" max="3" step="0.1" value="0">
+                        <label for="fadeOut">Fadeout time</label>
+                        <input type="range" class="range-fill" id="fadeOut" min="0" max="3" step="0.1" value="0" aria-label="Pad stop fade">
                         <output id="fadeOutValue" for="fadeOut">0.0 s</output>
                     </div>
-                    <fieldset id="playbackMode" class="settings-option">
-                        <legend>Mono / Poly</legend>
+                    <fieldset id="playbackMode" class="settings-option" aria-labelledby="playbackModeTitle">
+                        <legend><span id="playbackModeTitle">Playback mode</span> <button id="playbackModeHelpButton" type="button" aria-expanded="false" aria-controls="playbackModeHelp">What's this?</button></legend>
                         <label><input type="radio" name="playbackMode" value="mono"> Mono</label>
                         <label><input id="polyMode" type="radio" name="playbackMode" value="poly" checked> Poly</label>
                     </fieldset>
+                    <div id="playbackModeHelp" hidden>
+                        <p>Mono: Only one sound plays at a time. Starting another stops the current sound.</p>
+                        <p>Poly: Multiple sounds can play at the same time.</p>
+                    </div>
                     <fieldset id="viewMode" class="settings-option">
-                        <legend>Normal / Compact</legend>
+                        <legend>Viewing mode</legend>
                         <label><input type="radio" name="viewMode" value="normal" checked> Normal</label>
                         <label><input id="compactMode" type="radio" name="viewMode" value="compact"> Compact</label>
                     </fieldset>
@@ -123,8 +126,6 @@
                     <div class="swatch" id="swatch5"></div>
                     <div class="swatch" id="swatch6"></div>
                 </div>
-                <p id="startTimeLabel">Start: 0.00 s</p>
-                <p id="endTimeLabel" >End: 0.00 s</p>  
                 <button class="controlButton" id="playButton" aria-label="Play from start"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5V19M18 10.5713V13.4287C18 15.2557 17.9998 16.1693 17.6162 16.6958C17.2817 17.1549 16.7679 17.4496 16.2028 17.5073C15.5548 17.5733 14.7656 17.113 13.1875 16.1924L10.7305 14.7592C9.17859 13.8539 8.40224 13.401 8.14062 12.8105C7.91202 12.2946 7.91202 11.7062 8.14062 11.1902C8.40267 10.5988 9.18117 10.1446 10.7383 9.2363L13.1875 7.80762L13.1895 7.80644C14.7663 6.88663 15.5551 6.42653 16.2028 6.49256C16.7679 6.55017 17.2817 6.84556 17.6162 7.30469C17.9998 7.83111 18 8.74424 18 10.5713Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <button class="controlButton" id="playPauseButton" aria-label="Play"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6.66698V17.3336C5 18.2132 5 18.6527 5.18509 18.9129C5.34664 19.1401 5.59564 19.2891 5.87207 19.3248C6.1888 19.3657 6.57645 19.1593 7.35254 18.7454L17.3525 13.4121C18.212 12.9537 18.6418 12.7241 18.7826 12.4189C18.9053 12.1531 18.9053 11.8462 18.7826 11.5803C18.642 11.2756 18.2132 11.0469 17.3562 10.5898L17.3525 10.5882L7.35254 5.25487C6.57701 4.84126 6.18868 4.63415 5.87207 4.67499C5.59564 4.71064 5.34664 4.85977 5.18509 5.08691C5 5.34715 5 5.78742 5 6.66698Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <button class="controlButton" id="stopButton" aria-label="Stop"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 15.8002V8.2002C5 7.08009 5 6.51962 5.21799 6.0918C5.40973 5.71547 5.71547 5.40973 6.0918 5.21799C6.51962 5 7.08009 5 8.2002 5H15.8002C16.9203 5 17.4801 5 17.9079 5.21799C18.2842 5.40973 18.5905 5.71547 18.7822 6.0918C19 6.5192 19 7.07899 19 8.19691V15.8031C19 16.921 19 17.48 18.7822 17.9074C18.5905 18.2837 18.2842 18.5905 17.9079 18.7822C17.4805 19 16.9215 19 15.8036 19H8.19691C7.07899 19 6.5192 19 6.0918 18.7822C5.71547 18.5905 5.40973 18.2837 5.21799 17.9074C5 17.4796 5 16.9203 5 15.8002Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -141,7 +142,12 @@
                 <div class="trim-handle" id="startHandle"></div>
                 <div class="trim-handle" id="endHandle"></div>
             </div>
-            <input type="range" id="volumeSlider" min="0" max="2" step="0.01">
+            <input type="range" class="range-fill" id="volumeSlider" min="0" max="2" step="0.01" aria-label="Volume">
+        </div>
+        <div id="waveformTimes">
+            <p id="lengthTimeLabel">Length: 0.00 s</p>
+            <p id="startTimeLabel">Start: 0.00 s</p>
+            <p id="endTimeLabel">End: 0.00 s</p>
         </div>
         <div id="waveformZoom">
             <button type="button" id="zoomOut" aria-label="Zoom out waveform"><svg class="accent-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10H13M15 15L21 21M10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10C17 13.866 13.866 17 10 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>

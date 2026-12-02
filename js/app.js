@@ -1,17 +1,30 @@
 (() => {
-    const { createStorage, createPlayback, createSettingsPanel, createSoundboard, setupBackup } = window.Bosseboard;
+    const { createStorage, createPlayback, createSettingsPanel, createSoundboard, setupBackup, getContrastColor } = window.Bosseboard;
 
     const globalSettingsButton = document.getElementById("globalSettingsButton");
     const globalSettings = document.getElementById("globalSettings");
+    const playbackModeHelpButton = document.getElementById("playbackModeHelpButton");
+    const playbackModeHelp = document.getElementById("playbackModeHelp");
     const polyMode = document.getElementById("polyMode");
     const compactMode = document.getElementById("compactMode");
 
+    function setPlaybackModeHelpOpen(open) {
+        playbackModeHelp.hidden = !open;
+        playbackModeHelpButton.setAttribute("aria-expanded", String(open));
+    }
+
     function setGlobalSettingsOpen(open) {
-        if (!open) closeColourDialog();
+        if (!open) {
+            closeColourDialog();
+            setPlaybackModeHelpOpen(false);
+        }
         globalSettings.hidden = !open;
         globalSettingsButton.setAttribute("aria-expanded", String(open));
     }
 
+    playbackModeHelpButton.addEventListener("click", () => {
+        setPlaybackModeHelpOpen(playbackModeHelp.hidden);
+    });
     globalSettingsButton.addEventListener("click", () => {
         setGlobalSettingsOpen(globalSettings.hidden);
     });
@@ -26,6 +39,11 @@
     });
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && !globalSettings.hidden && !colourDialog.open) {
+            if (!playbackModeHelp.hidden) {
+                setPlaybackModeHelpOpen(false);
+                playbackModeHelpButton.focus();
+                return;
+            }
             setGlobalSettingsOpen(false);
             globalSettingsButton.focus();
         }
@@ -65,15 +83,19 @@
     }
 
     const editorSwatches = [...document.querySelectorAll("#swatches .swatch")];
-    const colorContext = document.createElement("canvas").getContext("2d");
+    const toolbarButtons = document.querySelector(".toolbar-buttons");
+    const colorContext = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     const originalColors = editorSwatches.map(swatch => {
         colorContext.fillStyle = getComputedStyle(swatch).backgroundColor;
         return colorContext.fillStyle;
     });
     const palettes = {
-        Original: originalColors,
-        Vibrant: ["#34343a", "#fbe65e", "#9de451", "#5addc3", "#5f75da", "#f45fc8", "#f28b54"],
-        Pastel: ["#49454f", "#f4d58d", "#efa6ad", "#f5bd95", "#b2bff2", "#a5dce5", "#b9dfc2"]
+        "FestM": originalColors,
+        "FestM Mono": ["#2e2e2e", "#f0c900", "#dcdcdc", "#ababab", "#909090", "#505050", "#353535"],
+        "Summer Isn't Over Yet!": ["#577590", "#f94144", "#f8961e", "#f9c74f", "#90be6d", "#43aa8b", "#277da1"],
+        "Deep Sea Adventures": ["#272738", "#05b2dc", "#087ca7", "#031a6b", "#004385", "#033860", "#004c8a"],
+        "CutesyPatootesy": ["#37132e", "#ea698b", "#c05299", "#973aa8", "#822faf", "#6411ad", "#47126b"],
+        "Mysgrönt för mina fellow uncs": ["#101510", "#333d29", "#656d4a", "#a4ac86", "#c2c5aa", "#936639", "#582f0e"]
     };
     const settingsKey = "bosseboard-global-settings";
     let savedSettings = {};
@@ -430,6 +452,16 @@
             row.append(swatch, hex, input);
             paletteSwatches.appendChild(row);
         });
+        const needsLightText = color => {
+            colorContext.clearRect(0, 0, 1, 1);
+            colorContext.fillStyle = color;
+            colorContext.fillRect(0, 0, 1, 1);
+            const [red, green, blue] = colorContext.getImageData(0, 0, 1, 1).data;
+            return getContrastColor(red, green, blue) === "#fff";
+        };
+        toolbarButtons.classList.toggle("light-text", needsLightText(palettes[name][1]));
+        toolbarButtons.classList.toggle("light-text-hover",
+            needsLightText(getComputedStyle(toolbarButtons).getPropertyValue("--toolbar-hover-background")));
         if (soundboard) {
             for (const button of document.querySelectorAll("#soundboard .sound-button")) {
                 soundboard.updateTextColor(button);
