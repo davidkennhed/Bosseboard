@@ -1,4 +1,5 @@
 window.Bosseboard.setupBackup = function setupBackup({ storage, showError }) {
+    const { t } = window.Bosseboard.language;
     const exportButton = document.getElementById("exportButton");
     const importButton = document.getElementById("importButton");
     const importInput = document.getElementById("importInput");
@@ -47,7 +48,7 @@ window.Bosseboard.setupBackup = function setupBackup({ storage, showError }) {
             setTimeout(() => URL.revokeObjectURL(url), 60000);
         } catch (err) {
             console.error("Export failed:", err);
-            showError("Export failed: " + err.message);
+            showError(t("Export failed: {0}", err.message));
         };
     });
 
@@ -80,7 +81,7 @@ window.Bosseboard.setupBackup = function setupBackup({ storage, showError }) {
             storage.importRecords(records, () => location.reload());
         } catch (error) {
             console.error("Import failed:", error);
-            showError("Import failed: " + error.message);
+            showError(t("Import failed: {0}", error.message));
         }
     });
 }

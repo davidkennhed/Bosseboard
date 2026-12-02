@@ -6,6 +6,7 @@
     <title>SOUNDBOARD BROR</title>
     <link rel="icon" type="image/png" href="img/FestM_icon.png">
     <script defer src="js/audiofile.js"></script>
+    <script defer src="js/language.js"></script>
     <script defer src="js/storage.js"></script>
     <script defer src="js/playback.js"></script>
     <script defer src="js/settings-panel.js"></script>
@@ -75,6 +76,11 @@
                         <legend>Viewing mode</legend>
                         <label><input type="radio" name="viewMode" value="normal" checked> Normal</label>
                         <label><input id="compactMode" type="radio" name="viewMode" value="compact"> Compact</label>
+                    </fieldset>
+                    <fieldset id="language" class="settings-option">
+                        <legend>Language</legend>
+                        <label><input type="radio" name="language" value="sv"> Svenska</label>
+                        <label><input type="radio" name="language" value="en" checked> English</label>
                     </fieldset>
                     <div id="paletteControl">
                         <label for="paletteSelect">Colour palette</label>

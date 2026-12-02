@@ -1,8 +1,21 @@
 @font-face {
     font-family: "AnnonceW01-Regular";
-    src: url("fonts/AnnonceW01-Regular.woff2") format("woff2"),
-         url("fonts/AnnonceW01-Regular.woff") format("woff");
+    src: url("fonts/Annonce-W01-Regular.ttf") format("truetype");
     font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Apple Garamond";
+    src: url("fonts/AppleGaramond-Light.ttf") format("truetype");
+    font-weight: 300;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Apple Garamond";
+    src: url("fonts/AppleGaramond-Bold.ttf") format("truetype");
+    font-weight: 700;
     font-style: normal;
 }
 

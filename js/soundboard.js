@@ -124,7 +124,7 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
             records = await storage.getAllSounds();
         } catch (error) {
             console.error("Could not load sounds:", error);
-            showError("Could not load sounds: " + error);
+            showError(window.Bosseboard.language.t("Could not load sounds: {0}", error));
             return;
         }
         // Show them in saved order. Sounds without an order (older ones) fall to
@@ -143,7 +143,7 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
                 playbackFile = await prepareAudioFile(soundData.file);
             } catch (error) {
                 console.error("Could not read saved sound:", soundData.name, error);
-                showError("File can't be read: " + soundData.name);
+                showError(window.Bosseboard.language.t("File can't be read: {0}", soundData.name));
                 continue;
             }
 
@@ -153,7 +153,7 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
                     soundData.waveform = await getWaveformData(playbackFile);
                 } catch (error) {
                     console.error("Could not read saved sound:", soundData.name, error);
-                    showError("File can't be read: " + soundData.name);
+                    showError(window.Bosseboard.language.t("File can't be read: {0}", soundData.name));
                     continue;
                 }
                 saveSound(soundData);
@@ -256,7 +256,7 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
         const settingsButton = document.createElement("button");
         settingsButton.type = "button";
         settingsButton.className = "sound-editor";
-        settingsButton.setAttribute("aria-label", "Open waveform editor");
+        window.Bosseboard.language.bind(settingsButton, "aria-label", "Open waveform editor");
         const editorIcon = document.createElement("img");
         editorIcon.src = "icons/soundboard/Caret_Down_MD.svg";
         editorIcon.alt = "";
@@ -401,7 +401,7 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
         for (const file of files) {
             if (!/\.(mp3|wav|flac|aiff|aif)$/i.test(file.name)) {
                 console.warn("Unsupported file type:", file.name);
-                showError("Unsupported file type. Try with MP3, WAV, FLAC or AIFF: " + file.name);
+                showError(window.Bosseboard.language.t("Unsupported file type. Try with MP3, WAV, FLAC or AIFF: {0}", file.name));
                 continue;
             }
             let playbackFile;
@@ -411,14 +411,14 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
                 waveform = await getWaveformData(playbackFile);
             } catch (error) {
                 console.error("Could not read file:", file.name, error);
-                showError("File can't be read: " + file.name);
+                showError(window.Bosseboard.language.t("File can't be read: {0}", file.name));
                 continue;
             }
             try {
                 addSound(file, playbackFile, waveform);
             } catch (error) {
                 console.error("Could not add sound:", file.name, error);
-                showError("Could not add sound: " + file.name);
+                showError(window.Bosseboard.language.t("Could not add sound: {0}", file.name));
             }
         }
     }

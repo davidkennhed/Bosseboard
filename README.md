@@ -2,9 +2,10 @@
 
 En soundboard som körs direkt i webbläsaren (jag använder Chrome).
 
-## Hur gör man?
+## Hur man kör
 
-Öppna `index.html` i webbläsaren, eller starta appen med en lokal server som Live Server i VS Code.
+### index.html
+Lättast är att bara öppna `index.html` i webbläsaren. Till de som inte gjort iprogen ännu, så bertyder det att högerklicka på filen `index.html`, tryck `Copy path` och klistra in i URL:boxen i Chrome.
 
 ### Kör på localhost
 
@@ -18,14 +19,24 @@ python3 -m http.server 8000 --bind 127.0.0.1
 Öppna sedan [http://localhost:8000](http://localhost:8000) i webbläsaren.
 Stoppa servern med Ctrl+C i terminalen.
 
+Teckensnitten Annonce och Apple Garamond laddas från mappen `fonts`, så den
+behöver följa med när projektet delas. Apple Garamond finns här i Light och
+Bold; kursiv stil skapas av webbläsaren. Monospace-text använder datorns
+egna teckensnitt. Kontrollera att licenserna tillåter att teckensnittsfilerna
+delas.
+
 Webbläsaren sparar soundboards separat för olika adresser och portar. Exportera
 din befintliga soundboard och importera den på localhost om du vill ta med den.
 
+### Spara och säkerhetskopiera
+
+Din soundboard sparas i webbläsaren, men gör man en soundboard man verkligen inte vill ska försvinna eller vill kunna använda den på andra datorer så kan man spara den i en fil med "Export soundboard". Då kan den importeras med "Import soundboard" senare. Tror att dividers kanske inte följer med i filen, men det är väl inte så jobbigt att lägga till igen :).
+
 ### Kodstruktur
 
-JavaScript-filerna finns i `js/`. `app.js` startar appen och kopplar ihop
-`storage.js`, `audiofile.js`, `playback.js`, `soundboard.js`,
-`settings-panel.js` och `backup.js`. Filerna laddas i ordning via `index.html`.
+`app.js` startar appen och kopplar ihop `language.js`, `storage.js`, `audiofile.js`,
+`playback.js`, `soundboard.js`, `settings-panel.js` och `backup.js`.
+Filerna laddas i ordning via `index.html`.
 
 ### Importera hel soundboard
 
@@ -42,14 +53,14 @@ Klicka på "Add sound" och välj en eller flera ljudfiler i MP3-, WAV-, FLAC- el
 
 ### Globala inställningar
 
-Klicka på kugghjulet (⚙) högst upp till höger:
+Klicka på kugghjulet högst upp till höger:
 
 - "Master volume" justerar volymen för alla ljud utan att ändra ljudens individuella volymer.
-- "Pad stop fade" styr uttoningen (0–3 sekunder) när du klickar på en spelande ruta för att stoppa ljudet. Vid 0 stoppas det direkt.
-- "Mono / Poly" väljer om ett eller flera ljud kan spelas samtidigt. Poly är standard; när du byter till Mono fortsätter det senast startade ljudet som fortfarande spelas.
-  Klicka på "What's this?" vid "Playback mode" för en kort förklaring.
-- "Normal / Compact" väljer mellan vanliga rutor och mindre rektanglar utan mellanrum eller rundade hörn. I Compact-läget döljs knappen för ljudets inställningar; växla till Normal för att öppna dem.
-- "Colour palette" byter färgerna på alla rutor som använder färgrutorna. Under menyn visas färgernas hexkoder och du kan skriva en kategorietikett för varje färg. Klicka på en färgruta och välj en färg eller skriv en hexkod i rutan som öppnas; bekräfta för att spara färgerna som paletten "Custom" utan att ändra originalpaletten. Klick utanför rutan avbryter ändringen. När du redigerar en annan palett ersätts den tidigare Custom-paletten med en kopia av den valda paletten. Etiketterna sparas separat för varje palett och kopieras till Custom när den skapas från en annan palett. Palett, etiketter och uttoning sparas lokalt i webbläsaren och ingår inte i soundboardexporten.
+- "Fadeout time" styr uttoningen (0–3 sekunder) när du klickar på en spelande ruta för att stoppa ljudet. Vid 0 stoppas det direkt.
+- "Mono / Poly" väljer om ett eller flera ljud kan spelas samtidigt. Poly är standard; när du byter till Mono fortsätter det senast startade ljudet som fortfarande spelas. Till mina musikproducent-människor: se Mono som Legato mode i en synt.
+- "Normal / Compact" väljer mellan vanliga rutor och mindre rektanglar utan mellanrum eller rundade hörn. I Compact-läget döljs knappen för ljudets inställningar, växla till Normal för att öppna dem.
+- "Language" växlar mellan svenska och engelska. Språket sparas lokalt i webbläsaren och ingår inte i soundboardexporten.
+- "Colour palette" byter färgerna på alla rutor som använder färgrutorna. Under menyn visas färgernas hexkoder och du kan skriva en kategorietikett för varje färg. Klicka på en färgruta och välj en färg eller skriv en hexkod i rutan som öppnas; bekräfta för att spara färgerna som paletten "Custom" utan att ändra originalpaletten. När du redigerar en annan palett ersätts den tidigare Custom-paletten med en kopia av den valda paletten. Etiketterna sparas separat för varje palett och kopieras till Custom när den skapas från en annan palett. Palett, etiketter och uttoning sparas lokalt i webbläsaren och ingår inte i soundboardexporten.
 - Paletten "Original" använder färgerna `--swatch0`–`--swatch6` i `style.css`.
 
 ### Inställningar
@@ -70,8 +81,4 @@ Klicka på pilen (⬇️) längst ner på en ruta. Då öppnas inställningspane
 - Dra rutorna för att ändra ordning.
 - "Add divider" lägger in ett streck/radbrytning så att du kan dela upp ljuden i grupper. Dividers läggs till högst upp på sidan och går också att dra runt. Dubbelklicka på dividern för att ta bort den.
 
-### Spara och säkerhetskopiera
-
-Din soundboard sparas i webbläsaren, men gör man en soundboard man verkligen inte vill ska försvinna eller vill kunna använda den på andra datorer så kan man spara den i en fil med "Export soundboard". Då kan den importeras med "Import soundboard" senare. Tror att dividers kanske inte följer med i filen, men det är väl inte så jobbigt att lägga till igen :).
-
-
+Har ni några frågor kan ni alltid skriva privat! Ha kul :)

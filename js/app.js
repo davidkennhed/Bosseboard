@@ -1,5 +1,6 @@
 (() => {
     const { createStorage, createPlayback, createSettingsPanel, createSoundboard, setupBackup, getContrastColor } = window.Bosseboard;
+    const { t, bind, apply: applyLanguage } = window.Bosseboard.language;
 
     const globalSettingsButton = document.getElementById("globalSettingsButton");
     const globalSettings = document.getElementById("globalSettings");
@@ -67,7 +68,7 @@
         text.textContent = message;
         const close = document.createElement("button");
         close.type = "button";
-        close.setAttribute("aria-label", "Dismiss error");
+        bind(close, "aria-label", "Dismiss error");
         const closeIcon = document.createElement("img");
         closeIcon.src = "icons/soundwave/Exit.svg";
         closeIcon.alt = "";
@@ -109,7 +110,7 @@
         }
     } catch (error) {
         console.error("Could not load global settings:", error);
-        showError("Could not load global settings.");
+        showError(t("Could not load global settings."));
         savedSettings = {};
     }
 
@@ -118,9 +119,17 @@
             localStorage.setItem(settingsKey, JSON.stringify(savedSettings));
         } catch (error) {
             console.error("Could not save global settings:", error);
-            showError("Could not save global settings.");
+            showError(t("Could not save global settings."));
         }
     }
+
+    const languageControl = document.getElementById("language");
+    const selectedLanguage = savedSettings.language === "sv" ? "sv" : "en";
+    languageControl.querySelector(`input[value=${selectedLanguage}]`).checked = true;
+    bind(document.getElementById("lengthTimeLabel"), "text", "Length: {0} s", "0.00");
+    bind(document.getElementById("startTimeLabel"), "text", "Start: {0} s", "0.00");
+    bind(document.getElementById("endTimeLabel"), "text", "End: {0} s", "0.00");
+    applyLanguage(selectedLanguage);
 
     const fadeOut = document.getElementById("fadeOut");
     const fadeOutValue = document.getElementById("fadeOutValue");
@@ -155,14 +164,15 @@
             palettes.Custom = savedSettings.customPalette.slice();
         } else {
             console.error("Could not load custom palette: invalid colours.");
-            showError("Could not load custom palette.");
+            showError(t("Could not load custom palette."));
         }
     }
 
     function addPaletteOption(name) {
         const option = document.createElement("option");
         option.value = name;
-        option.textContent = name;
+        if (name === "Custom") bind(option, "text", "Custom");
+        else option.textContent = name;
         paletteSelect.appendChild(option);
     }
     for (const name of Object.keys(palettes)) {
@@ -326,9 +336,9 @@
         const input = document.createElement("input");
         input.type = "text";
         input.className = "category-name-input";
-        input.placeholder = "Category name";
+        bind(input, "placeholder", "Category name");
         input.value = initial;
-        input.setAttribute("aria-label", "Category name");
+        bind(input, "aria-label", "Category name");
         text.replaceWith(input);
         input.nextElementSibling?.remove();
         input.focus();
@@ -380,7 +390,8 @@
             swatch.style.backgroundColor = `var(--swatch${index})`;
             const text = document.createElement("span");
             const name = (labels[index] || "").trim();
-            text.textContent = name || "Add category name";
+            if (name) text.textContent = name;
+            else bind(text, "text", "Add category name");
             if (!name) {
                 text.className = "category-placeholder";
                 text.tabIndex = 0;
@@ -397,7 +408,8 @@
             }
             label.append(box, swatch, text);
             if (name) {
-                const pencil = createPencilButton(`Rename category ${name}`);
+                const pencil = createPencilButton(t("Rename category {0}", name));
+                bind(pencil, "aria-label", "Rename category {0}", name);
                 pencil.addEventListener("click", (event) => {
                     event.preventDefault();
                     event.stopPropagation();
@@ -423,7 +435,7 @@
             const swatch = document.createElement("button");
             swatch.type = "button";
             swatch.className = "swatch palette-swatch";
-            swatch.setAttribute("aria-label", `Edit colour ${index + 1}, ${color}`);
+            bind(swatch, "aria-label", "Edit colour {0}, {1}", index + 1, color);
             swatch.setAttribute("aria-haspopup", "dialog");
             swatch.setAttribute("aria-expanded", "false");
             swatch.style.backgroundColor = `var(--swatch${index})`;
@@ -434,8 +446,8 @@
             const input = document.createElement("input");
             input.className = "palette-label";
             input.type = "text";
-            input.placeholder = "Category";
-            input.setAttribute("aria-label", `Category for ${color}`);
+            bind(input, "placeholder", "Category");
+            bind(input, "aria-label", "Category for {0}", color);
             input.value = typeof labels[index] === "string" ? labels[index] : "";
             editorSwatches[index].title = input.value || color.toUpperCase();
             input.addEventListener("input", () => {
@@ -502,5 +514,15 @@
     settings = createSettingsPanel({ playback, storage, showError, getSoundboard: () => soundboard });
     soundboard = createSoundboard({ playback, storage, showError, originalColors, getSettings: () => settings, getHiddenCategories: () => hiddenCategories });
     setupBackup({ storage, showError });
+    languageControl.addEventListener("change", (event) => {
+        savedSettings.language = event.target.value;
+        applyLanguage(savedSettings.language);
+        settings.updatePlayPauseIcon();
+        if (settings.sound) {
+            settings.updateLabels(settings.sound);
+            settings.updateZoomControls(settings.sound);
+        }
+        saveGlobalSettings();
+    });
     storage.open(soundboard.loadSounds);
 })();

@@ -1,4 +1,5 @@
 window.Bosseboard.createStorage = function createStorage(showError) {
+    const { t } = window.Bosseboard.language;
     let db;
 
     function open(onReady) {
@@ -14,7 +15,7 @@ window.Bosseboard.createStorage = function createStorage(showError) {
         };
         request.onerror = (event) => {
             console.error("Database error:", event.target.error);
-            showError("Database error: " + event.target.error.message);
+            showError(t("Database error: {0}", event.target.error.message));
         };
     };
 
@@ -34,7 +35,7 @@ window.Bosseboard.createStorage = function createStorage(showError) {
         const transaction = db.transaction("sounds", "readwrite");
         transaction.onerror = () => {
             console.error("Could not save sound:", transaction.error);
-            showError("Could not save sound: " + sound.name);
+            showError(t("Could not save sound: {0}", sound.name));
         };
         transaction.objectStore("sounds").put(record);
     }
@@ -63,7 +64,7 @@ window.Bosseboard.createStorage = function createStorage(showError) {
         tx.oncomplete = onComplete;
         tx.onerror = () => {
             console.error("Import failed:", tx.error);
-            showError("Import failed: " + tx.error);
+            showError(t("Import failed: {0}", tx.error));
         };
     }
 
