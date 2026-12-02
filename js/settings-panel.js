@@ -40,7 +40,6 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
     let waveformStart = 0;     // visible start as a fraction of the full duration
     const zoomIn = document.getElementById("zoomIn");
     const zoomOut = document.getElementById("zoomOut");
-    const zoomLevel = document.getElementById("zoomLevel");
     const waveformOverview = document.getElementById("waveformOverview");
     const overviewCanvas = document.getElementById("overviewCanvas");
     const overviewSelection = document.getElementById("overviewSelection");
@@ -237,7 +236,6 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
         const ready = Number.isFinite(sound.audio.duration) && sound.audio.duration > 0;
         const span = 1 / waveformZoom;
         const end = waveformStart + span;
-        zoomLevel.textContent = Number(waveformZoom.toFixed(2)) + "×";
         zoomOut.disabled = !ready || waveformZoom <= 1;
         zoomIn.disabled = !ready || waveformZoom >= 16;
         overviewSelection.style.left = waveformStart * 100 + "%";

@@ -361,7 +361,6 @@
 
     function updateCategoryList(name, labels) {
         currentCategories = [name, labels];
-        const counts = soundboard ? soundboard.getCategoryCounts() : new Map();
         categoryList.replaceChildren();
         updateShowAll();
         palettes[name].forEach((color, index) => {
@@ -371,9 +370,6 @@
             const box = document.createElement("input");
             box.type = "checkbox";
             box.checked = !hiddenCategories.has(id);
-            const empty = !counts.get(id);
-            box.disabled = empty;
-            label.classList.toggle("empty", empty);
             box.addEventListener("change", () => {
                 if (box.checked) hiddenCategories.delete(id);
                 else hiddenCategories.add(id);
@@ -459,7 +455,15 @@
             const [red, green, blue] = colorContext.getImageData(0, 0, 1, 1).data;
             return getContrastColor(red, green, blue) === "#fff";
         };
-        toolbarButtons.classList.toggle("light-text", needsLightText(palettes[name][1]));
+        const lightText = needsLightText(palettes[name][1]);
+        const lightStrongText = needsLightText(
+            getComputedStyle(document.documentElement).getPropertyValue("--accent-strong"));
+        toolbarButtons.classList.toggle("light-text", lightText);
+        document.documentElement.classList.toggle("light-accent", lightText);
+        document.documentElement.classList.toggle("light-accent-strong", lightStrongText);
+        document.getElementById("searchButton").classList.toggle("light-icon", lightText);
+        filterButton.classList.toggle("light-icon", lightText);
+        globalSettingsButton.classList.toggle("light-icon", lightText);
         toolbarButtons.classList.toggle("light-text-hover",
             needsLightText(getComputedStyle(toolbarButtons).getPropertyValue("--toolbar-hover-background")));
         if (soundboard) {

@@ -63,8 +63,7 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
         const query = soundSearch.value.trim().toLocaleLowerCase();
         const record = element.record;
         const hiddenCategories = getHiddenCategories();
-        const filteredOut = hiddenCategories.size > 0 &&
-            (record.type === "divider" || hiddenCategories.has(record.color));
+        const filteredOut = record.type !== "divider" && hiddenCategories.has(record.color);
         element.hidden = filteredOut ||
             (!!query && (record.type === "divider" || !record.name.toLocaleLowerCase().includes(query)));
     };
@@ -463,14 +462,5 @@ window.Bosseboard.createSoundboard = function createSoundboard({ playback, stora
         for (const element of soundboard.children) updateSoundVisibility(element);
     }
 
-    function getCategoryCounts() {
-        const counts = new Map();
-        for (const element of soundboard.children) {
-            const record = element.record;
-            if (record && record.type !== "divider") counts.set(record.color, (counts.get(record.color) || 0) + 1);
-        }
-        return counts;
-    }
-
-    return { loadSounds, getCategoryCounts, refreshVisibility, updateSoundVisibility, updateTextColor };
+    return { loadSounds, refreshVisibility, updateSoundVisibility, updateTextColor };
 }

@@ -6,6 +6,21 @@ En soundboard som körs direkt i webbläsaren (jag använder Chrome).
 
 Öppna `index.html` i webbläsaren, eller starta appen med en lokal server som Live Server i VS Code.
 
+### Kör på localhost
+
+Du behöver inte npm. Om du har Python 3 installerat, öppna en terminal i
+projektmappen och kör:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Öppna sedan [http://localhost:8000](http://localhost:8000) i webbläsaren.
+Stoppa servern med Ctrl+C i terminalen.
+
+Webbläsaren sparar soundboards separat för olika adresser och portar. Exportera
+din befintliga soundboard och importera den på localhost om du vill ta med den.
+
 ### Kodstruktur
 
 JavaScript-filerna finns i `js/`. `app.js` startar appen och kopplar ihop
@@ -33,7 +48,7 @@ Klicka på kugghjulet (⚙) högst upp till höger:
 - "Pad stop fade" styr uttoningen (0–3 sekunder) när du klickar på en spelande ruta för att stoppa ljudet. Vid 0 stoppas det direkt.
 - "Mono / Poly" väljer om ett eller flera ljud kan spelas samtidigt. Poly är standard; när du byter till Mono fortsätter det senast startade ljudet som fortfarande spelas.
   Klicka på "What's this?" vid "Playback mode" för en kort förklaring.
-- "Normal / Compact" väljer mellan vanliga rutor och rutor utan mellanrum eller rundade hörn.
+- "Normal / Compact" väljer mellan vanliga rutor och mindre rektanglar utan mellanrum eller rundade hörn. I Compact-läget döljs knappen för ljudets inställningar; växla till Normal för att öppna dem.
 - "Colour palette" byter färgerna på alla rutor som använder färgrutorna. Under menyn visas färgernas hexkoder och du kan skriva en kategorietikett för varje färg. Klicka på en färgruta och välj en färg eller skriv en hexkod i rutan som öppnas; bekräfta för att spara färgerna som paletten "Custom" utan att ändra originalpaletten. Klick utanför rutan avbryter ändringen. När du redigerar en annan palett ersätts den tidigare Custom-paletten med en kopia av den valda paletten. Etiketterna sparas separat för varje palett och kopieras till Custom när den skapas från en annan palett. Palett, etiketter och uttoning sparas lokalt i webbläsaren och ingår inte i soundboardexporten.
 - Paletten "Original" använder färgerna `--swatch0`–`--swatch6` i `style.css`.
 
@@ -51,6 +66,7 @@ Klicka på pilen (⬇️) längst ner på en ruta. Då öppnas inställningspane
 ### Organisera
 
 - Sökfältet högst upp filtrerar ljuden direkt efter namn. Rensa sökningen för att visa hela soundboarden igen.
+- Kategorifiltret döljer valda färgkategorier men behåller dividers synliga.
 - Dra rutorna för att ändra ordning.
 - "Add divider" lägger in ett streck/radbrytning så att du kan dela upp ljuden i grupper. Dividers läggs till högst upp på sidan och går också att dra runt. Dubbelklicka på dividern för att ta bort den.
 
