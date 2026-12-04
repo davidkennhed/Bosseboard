@@ -48,6 +48,59 @@
     box-sizing: border-box;
 }
 
+#splash {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background-color: var(--bg);
+    cursor: pointer;
+    transition: opacity 0.4s ease;
+}
+
+#splash {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 70% smaller than full-screen: 30% of the viewport, aspect ratio kept. */
+#splash img {
+    width: 70vw;
+    height: 70vh;
+    object-fit: contain;
+    display: block;
+}
+
+#splash.splash-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.intro-pending .toolbar-buttons > button,
+body.intro-pending .toolbar-actions > *,
+body.intro-pending #soundboard > * {
+    opacity: 0;
+}
+
+.intro-reveal {
+    animation: introPop 0.2s ease-out backwards;
+}
+
+@keyframes introPop {
+    from {
+        opacity: 0;
+        transform: translateY(12px) translateX(5px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+body.splash-active {
+    overflow: hidden;
+}
+
 body {
     background-color: var(--bg);
     color: var(--text);
@@ -63,7 +116,10 @@ body::before {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: url("img/FestM_logo.png") center / contain no-repeat;
+    background:
+    url("img/yellowstar1.png") -30% 20% / 800px no-repeat,
+    url("img/yellowstar2.png") 120% 100% / 860px no-repeat,
+    url("img/FestM_logo.png") 50% 50% / 50% auto no-repeat;
     opacity: 0.12;
     pointer-events: none;
 }

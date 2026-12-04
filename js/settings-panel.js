@@ -519,7 +519,7 @@ window.Bosseboard.createSettingsPanel = function createSettingsPanel({ playback,
 
     // Click the title to rename the sound; Enter or clicking away commits.
     settingsTitle.addEventListener("click", () => {
-        if (!settingsSound) return;
+        if (!settingsSound || settingsTitle.contentEditable === "true") return;
         settingsTitle.contentEditable = "true";
         settingsTitle.focus();
         getSelection().selectAllChildren(settingsTitle); // select the text to type over it
